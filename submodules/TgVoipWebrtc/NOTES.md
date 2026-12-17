@@ -1,6 +1,6 @@
 # tgcalls Library
 
-The tgcalls VoIP library source. See the root `CLAUDE.md` for build instructions and the project overview.
+The tgcalls VoIP library source. See the root `NOTES.md` for build instructions and the project overview.
 
 ## macOS Build Support
 
@@ -36,7 +36,7 @@ round. The seam releases the mid (signaling- and network-side, without closing
 the channels, so `HasDataChannels()` stays true) and the next offer renegotiates
 data under a fresh mid. Production hit it in every 18/19 video call
 (`getlogstgcalls/analysis/FINDINGS-v19-video-loop.md`); the engine-side cause
-is fixed too (see `tgcalls/v2wasm/CLAUDE.md`), this seam is the backstop for any
+is fixed too (see `tgcalls/v2wasm/NOTES.md`), this seam is the backstop for any
 future start glare. Reproduce/verify with the CLI: `tgcalls_cli --mode p2p
 --version 19.0.0 --version2 19.0.0 --video` must show 4 description sets per
 call and one `Creating data channel`.
@@ -46,9 +46,9 @@ fork carried three *behaviour* patches instead ("Allow SCTP without DTLS" in
 `pc/peer_connection.cc` and `pc/media_session.cc`, "Inactive DtlsTransport
 forwards packet flags" in `p2p/base/dtls_transport.cc`), all consequences of
 using `Options::disable_encryption` for mtproto. Engine-side detail and the
-regression they caused are in `tgcalls/CLAUDE.md` under "mtproto transport on
+regression they caused are in `tgcalls/NOTES.md` under "mtproto transport on
 the PeerConnection engines"; the design record is
-`docs/superpowers/specs/2026-09-16-tgcalls-mtproto-dtls-slot-design.md`.
+`docs/design/specs/2026-09-16-tgcalls-mtproto-dtls-slot-design.md`.
 
 - 8 third-party BUILD files + 8 build shell scripts — added `darwin_arm64 -> macos_arm64` architecture support (opus, libvpx, ffmpeg, dav1d, mozjpeg, webp, libjxl, td)
 

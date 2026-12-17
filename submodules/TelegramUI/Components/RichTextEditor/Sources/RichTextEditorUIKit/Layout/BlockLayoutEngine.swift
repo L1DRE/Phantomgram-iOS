@@ -9,7 +9,7 @@ import UIKit
 ///
 /// Selected by `makeBlockLayout(...)`: an `RTE_TK1` build forces TextKit 1; otherwise TextKit 2 is used
 /// where available, falling back to TextKit 1 below iOS 17. (This factory + protocol is also what the real
-/// iOS-15 back-port needs — the seam was introduced as a feasibility spike, see the project CLAUDE.md.)
+/// iOS-15 back-port needs — the seam was introduced as a feasibility spike.)
 protocol BlockLayoutEngine: AnyObject {
     var attributedString: NSAttributedString { get set }
     var length: Int { get }

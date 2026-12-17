@@ -3,7 +3,7 @@ import UIKit
 @testable import CoreListDemo
 
 /// The send morph carries a newly sent message out of the input field itself, so CoreList must not
-/// also fade that row in — see docs/superpowers/specs/2026-08-04-corelist-insertion-fade-design.md.
+/// also fade that row in.
 /// Sibling of `CarouselFadeSuppressionTests`, which pins the other opt-out on the same call.
 final class InsertionFadeSuppressionTests: XCTestCase {
     private final class Item: CoreListItem {

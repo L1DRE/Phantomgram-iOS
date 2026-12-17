@@ -7,7 +7,7 @@
 > touch tap-absorption path (§ "Fix", and the "Touch tap-stop path is orthogonal" note). That
 > delegate method no longer exists: the engine now grants no gesture simultaneity at all and declares
 > no failure dependency, so absorption is plain UIKit exclusion. See the arbitration gotcha in
-> `CoreList/CLAUDE.md`. Everything here about `shouldReceive(event:)` and the trackpad path is
+> `CoreList/NOTES.md`. Everything here about `shouldReceive(event:)` and the trackpad path is
 > unchanged and still current.
 
 ## 1. Goal & scope
@@ -16,7 +16,7 @@ Bring **`PhysicsScrollEngine`** — the `ScrollEngine` that drives `CoreVirtualL
 `ScrollPhysics` core — to the same **trackpad** fidelity the standalone `PhysicsScrollView` already
 has: a faithful replica of `UIScrollView`'s continuous indirect-scroll handling, on both the
 `.stepped` and `.keyframe` deceleration paths. This is increment **4b** of the migration roadmap
-(see CLAUDE.md "Increment roadmap & status").
+(see NOTES.md "Increment roadmap & status").
 
 - **In scope:** continuous two-finger trackpad scroll on the list engine — drag-follow, edge
   rubber-band with the correct trackpad coefficient, post-lift inertia (Approach-2 momentum), and
@@ -205,4 +205,4 @@ recognizer didn't reset). Touch is unaffected.
 3. `PhysicsScrollCoreTests`: trackpad-coefficient overscroll test.
 4. Build + full suite (iPhone 17 sim, `-parallel-testing-enabled NO`); confirm additive (green).
 5. On-device trackpad manual check (the gesture-layer parts the harness can't reach).
-6. Update CLAUDE.md (Architecture "scroll-engine seam" + roadmap status: 4b ✅, next is 4c).
+6. Update NOTES.md (Architecture "scroll-engine seam" + roadmap status: 4b ✅, next is 4c).

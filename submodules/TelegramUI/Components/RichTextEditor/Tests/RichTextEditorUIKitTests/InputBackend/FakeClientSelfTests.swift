@@ -83,7 +83,7 @@ final class FakeClientSelfTests: XCTestCase {
     /// the FAKE belongs.
     ///
     /// **TASK 32 DISCHARGED THE RECORDED FOLLOW-UP, and it had to correct its premise first.** The
-    /// follow-up (`docs/superpowers/plans/2026-08-16-richtext-input-backend-seam.md`, Task 32) read:
+    /// follow-up (Task 32) read:
     /// "once `installInteractions()` gets a real body that reads this property (to hand the container to
     /// real gesture recognizers), add a genuine BACKEND-level counterpart". **`installInteractions()`
     /// does not read it, and must not.** Its real body is a plain forward to

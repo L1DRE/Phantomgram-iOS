@@ -309,8 +309,8 @@ final class TDClient {
     /// `client.destroy()` drops the local db without server confirmation, which
     /// breaks the loop. With multi-account, the destroy is followed by a
     /// delegate callback so `AccountManager` can drop this account's record +
-    /// dir entirely (matching the "logout = remove" UX). See
-    /// CLAUDE.md "TDLib gets stuck on authorizationStateLoggingOut" gotcha.
+    /// dir entirely (matching the "logout = remove" UX): TDLib can get stuck in
+    /// authorizationStateLoggingOut.
     private func armStuckLoggingOutWatchdog() {
         stuckLoggingOutTask?.cancel()
         let timeout = Self.kStuckLoggingOutTimeout

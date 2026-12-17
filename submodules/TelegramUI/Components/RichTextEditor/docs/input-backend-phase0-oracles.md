@@ -135,7 +135,7 @@ exists to drive the private long-press handler without a `Sources/` change:
 
 - The **loupe session lifecycle** (creating/tearing down the per-drag `UITextLoupeSession`).
 - The **per-drag `UITextSelectionDisplayInteraction`** that `handleLongPress` creates fresh
-  and removes on release (see `PKG/CLAUDE.md`, "Loupe grow-from-cursor + gliding shadow
+  and removes on release (see `PKG/NOTES.md`, "Loupe grow-from-cursor + gliding shadow
   caret cursor").
 
 Both are confirmed correct by code reading only (`DocumentCanvasView+FloatingCursor.swift`
@@ -146,7 +146,7 @@ promote to "covered."
 ## TextKit 1 skip census
 
 Filled in by Task 9. The only legitimate skip reasons are the three documented TK1 trade-offs in
-`PKG/CLAUDE.md`: no spoiler text-hiding, no loupe, no inline predictions.
+`PKG/NOTES.md`: no spoiler text-hiding, no loupe, no inline predictions.
 
 **Empirical result: zero new `skipOnTextKit1` call sites were needed.** The full suite
 (`Scripts/iostest.sh`, 1800 tests as of this task — 1797 pre-existing + 3 new `EngineSkipTests`)
@@ -162,7 +162,7 @@ display is TextKit-2 only (disabled on the TK1 back-port)") — one instance of 
 
 **Census reconciliation.** The census (written at Task 8, before the mechanism existed) hypothesized
 that the suite would need new engine-conditional skips across all three documented trade-offs. That
-hypothesis was **wrong in scope, not in kind**: the three trade-offs are real (see `PKG/CLAUDE.md`),
+hypothesis was **wrong in scope, not in kind**: the three trade-offs are real (see `PKG/NOTES.md`),
 but none of the "loupe" or "inline predictions" trade-offs have a **unit test** that exercises the
 gap — the loupe is created/torn down by `handleLongPress` (already recorded as untestable without a
 `Sources/` change, see "Known gap" above) and the inline-prediction ghost/dismiss logic is exercised

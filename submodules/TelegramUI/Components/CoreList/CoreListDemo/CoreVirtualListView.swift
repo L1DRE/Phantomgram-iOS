@@ -1090,8 +1090,7 @@ public final class CoreVirtualListView: UIView {
         // `engine.offset` read below: the halt catches a keyframe flight at its true instantaneous
         // position, so halting mid-pass would leave every geometry decision — and the viewport animation's
         // `from` — anchored on a position the content has already left. `resolveAnchor`'s `scrollTo` branch
-        // is its first branch, so this fires for exactly the passes that used to halt there. See
-        // docs/superpowers/specs/2026-07-26-clock-free-mutation-pass-design.md.
+        // is its first branch, so this fires for exactly the passes that used to halt there.
         if hasScrollTo { engine.haltMotionInPlace() }
 
         // A non-zero `additionalScrollDistance` is a programmatic displacement too, so it halts for the

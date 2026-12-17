@@ -50,7 +50,7 @@ swift test    # runs Swift XCTest suite (12 tests including 160-frame e2e)
 - `Sources/SpriteEncode/` — SwiftPM wrapper compilation units for sprite_encode.cpp/sprite_extractor.cpp
 - `Tests/SubcodecTests/` — Swift XCTest suite with YUV fixtures (3 sprites × 160 frames)
 - `docs/plans/` — Design documents
-- `docs/superpowers/specs/` — Feature specs
+- `docs/design/specs/` — Feature specs
 
 ## Tests
 

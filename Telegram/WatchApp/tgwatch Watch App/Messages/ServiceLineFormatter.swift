@@ -116,10 +116,7 @@ private func targetList(_ ids: [Int64], userNames: [Int64: String]) -> String {
 
 /// Renders the centered-italic line for a service message, or `nil` for content
 /// that should render as a regular bubble. Pure: same inputs always produce the
-/// same output. See `docs/superpowers/specs/2026-05-16-service-messages-design.md`
-/// for the original classification and string set, and
-/// `docs/superpowers/specs/2026-05-29-extend-service-lines-design.md` for the
-/// extended coverage (theme/background/boost/forum-topic/upgrade/game-score/
+/// same output. Covers the original service set and the extended types (theme/background/boost/forum-topic/upgrade/game-score/
 /// content-protection/sharing/web-app/suggest-photo/proximity/giveaway).
 ///
 /// - Parameters:

@@ -2,8 +2,7 @@ import Foundation
 import TDShim
 
 /// Projects a `Message.replyTo` payload into a renderable `ReplyHeader`. Pure. Returns
-/// `nil` when there's no reply. See the spec at
-/// `docs/superpowers/specs/2026-05-15-tgwatch-reply-headers-design.md`.
+/// `nil` when there's no reply.
 ///
 /// `inChatId` is the chat the host message lives in — used to decide whether the
 /// source is in-chat (consult `cache`) or cross-chat (consult `origin` only).

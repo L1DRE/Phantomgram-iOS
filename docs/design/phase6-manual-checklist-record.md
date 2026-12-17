@@ -9,7 +9,7 @@ Mark each `PASS` / `FAIL` / `N/A`, and for a FAIL note what you saw. **A row you
 blank, not a pass** — this checklist is the only evidence for completion bullet C2, and the automated half
 cannot see any of it.
 
-## Install (per CLAUDE.md — note the guard before the destructive `rm`)
+## Install (per NOTES.md — note the guard before the destructive `rm`)
 
 ```sh
 K1=CA0A2186-0F4A-425B-B3B1-9B61E5FF01A9

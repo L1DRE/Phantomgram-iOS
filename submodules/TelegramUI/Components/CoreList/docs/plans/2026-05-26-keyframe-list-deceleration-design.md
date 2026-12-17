@@ -150,7 +150,7 @@ approach. Out of scope here; noted so the splice isn't mistaken for the only lev
 
 ## 4. Carried-forward hazards
 
-- **Delta-clamp redefinition (CLAUDE.md's flagged increment-4 item).** `handleUserScroll`'s
+- **Delta-clamp redefinition (NOTES.md's flagged increment-4 item).** `handleUserScroll`'s
   one-viewport delta clamp calls `engine.setOffset`, which in `.stepped` is fine but in `.keyframe`
   currently *stops* the flight (its `stopDisplayLink`). In `.keyframe`, `setOffset` during a live flight
   becomes a **catch-and-rebake**: snap the model to the live sample, `shift` the physics to the clamped
@@ -230,7 +230,7 @@ render-server.
 
 ## Post-implementation notes
 
-Landed across eight tasks (subagent-driven, two-stage review per task): `ScrollAxis.reseedDeceleration`
+Landed across eight tasks (two-stage review per task): `ScrollAxis.reseedDeceleration`
 → `Trajectory.spliced` + `boundsOriginKeyframeAnimation` → `PhysicsScrollCore.bakeTrajectory`/
 `reseedDeceleration` → `KeyframeFlight` (the shared orchestrator) → `TestScrollEngine` `.keyframe` →
 `PhysicsScrollEngine` `.keyframe` → `PhysicsListFixture` keyframe + integration tests → demo + docs.

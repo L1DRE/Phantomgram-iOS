@@ -2,7 +2,7 @@
 
 How the app lays out on iPhone Duo (iPhone19,4), the rules every screen follows there, and how to check a
 screen. The screen-by-screen audit that applied these rules is recorded in
-[`superpowers/duo-screen-audit-2026-10.md`](superpowers/duo-screen-audit-2026-10.md).
+[`design/duo-screen-audit-2026-10.md`](design/duo-screen-audit-2026-10.md).
 
 ## The device
 
@@ -103,7 +103,7 @@ other device stays byte-identical; the band helpers above are built that way.
 ## Checking a screen
 
 - Dedicated simulator, iPhone Duo (iOS 27.1). Install by copying the whole `.app` from the unzipped `.ipa`
-  (CLAUDE.md, "Updating the running simulator").
+  (NOTES.md, "Updating the running simulator").
 - Reach screens with deep links, not taps: `xcrun simctl openurl <udid> "tg://settings/<id>"` (any searchable-item id
   in `SettingsUI/Sources/Search/SettingsSearchableItems.swift`), `tg://addstickers?set=<name>`, `tg://bg?color=<hex>`,
   `tg://setlanguage?lang=<code>`, `tg://msg_url?url=<url>`, `tg://socks?server=…&port=…`. AXe taps on a loaded Mac

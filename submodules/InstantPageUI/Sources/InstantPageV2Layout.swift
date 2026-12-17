@@ -2786,8 +2786,7 @@ private func layoutCodeBlock(
 ) -> [InstantPageV2LaidOutItem] {
     // A plain band spanning the container's interior, with the code text at the paragraph inset of
     // this nesting level — so the band's interior side padding IS the paragraph inset, never a
-    // code-block constant of its own. See
-    // docs/superpowers/specs/2026-08-18-code-block-edge-to-edge-design.md.
+    // code-block constant of its own.
     let verticalInset = context.metrics.codeBlockVerticalInset
     let bleed = context.childBleed
 
@@ -4631,8 +4630,7 @@ func layoutTextItem(
         // discovered at view-update time by InstantPageV2View.updateInlineImages(), which
         // walks each text view's `line.imageItems` and creates an InstantPageV2InlineImageView
         // attached to the text view's imageContainerView. The pop-in animation reuses the
-        // emoji-style ownership model. See the inline-image design doc:
-        // docs/superpowers/specs/2026-05-28-instantpage-v2-inline-image-design.md.
+        // emoji-style ownership model.
         for buttonItem in line.buttonItems {
             let buttonFrame = buttonItem.frame.offsetBy(dx: lineFrame.minX + effectiveOffset.x, dy: effectiveOffset.y)
             additionalItems.append(.inlineButton(InstantPageV2InlineButtonItem(frame: buttonFrame, attachment: buttonItem.attachment)))

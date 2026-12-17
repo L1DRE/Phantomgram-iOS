@@ -11,8 +11,6 @@ import ChatMessageItemImpl
 // it does NOT refine the shared `ListView` protocol even though ~37 members overlap. The duplication
 // is intentional (a deliberate design choice) so the chat history surface owns its own contract on
 // the path toward an eventual alternative backend.
-//
-// See docs/superpowers/specs/2026-07-23-chat-history-listview-backend-protocol-design.md
 public protocol ChatHistoryListViewBackend: ASDisplayNode {
     // MARK: - Narrow scroll-view accessors (replacing the previously-exposed `scroller: ListViewScroller`).
     var bounces: Bool { get set }

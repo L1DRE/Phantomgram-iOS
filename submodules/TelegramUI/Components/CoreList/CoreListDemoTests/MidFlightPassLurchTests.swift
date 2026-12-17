@@ -8,8 +8,7 @@ import UIKit
 /// (CoreVirtualListView.swift:539) and re-based the coordinate against a later sample (:832 → :1347, plus a
 /// third at :849), and `engine.offset` sampled the running animation — so the pass re-placed the content
 /// exactly where it was when the pass STARTED, a backward lurch of `velocity × pass duration` (up to 185pt).
-/// The fix makes `ScrollEngine.offset` the physics position, advanced once per frame. See
-/// docs/superpowers/specs/2026-07-26-clock-free-mutation-pass-design.md.
+/// The fix makes `ScrollEngine.offset` the physics position, advanced once per frame.
 ///
 /// **The measuring stick is load-bearing.** `engine.offset` must NOT appear in it: the fix changes that very
 /// expression, so a metric built on it freezes with what it measures and reads zero even with the bug fully

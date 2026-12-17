@@ -5,7 +5,7 @@ replaced `NSAttributedString` as the composer currency, and the round-trips thro
 cross-device sync.
 
 **Authority boundaries** — this file is the app-integration reference. For:
-- **editor internals** (TextKit seam, layout, boxes) → `submodules/TelegramUI/Components/RichTextEditor/CLAUDE.md`.
+- **editor internals** (TextKit seam, layout, boxes) → `submodules/TelegramUI/Components/RichTextEditor/NOTES.md`.
 - **message rendering** (InstantPage V2, rich bubbles) → [`docs/instantpage-richtext.md`](instantpage-richtext.md).
 
 The editor is gated behind the `debugRichText` flag; the **native** engine is the rich path, the **legacy**
@@ -36,7 +36,7 @@ so it builds under Bazel at the repo's iOS-13 floor. Core (`:RichTextEditorCore`
 
 > **Invariant — a view does not own its `frame`.** Editor/component `update(...)` reads `self.bounds` and lays
 > out subviews; it never writes `self.frame` (the parent chose it). See the "View frame ownership" note in the
-> root `CLAUDE.md`.
+> root `NOTES.md`.
 
 ---
 
@@ -172,7 +172,7 @@ The editor auto-detects each paragraph's direction (RTL for Arabic/Hebrew/…) a
 typing "just works" in the composer; an empty message's caret follows the keyboard's input language and re-flips
 live on a globe-key switch. The whole-document override (`RichTextEditorView.layoutDirectionOverride`) exists on the
 façade (and has a UI control in `RichTextAttachmentScreen`) but is **not surfaced in the chat composer** this round —
-auto-detect covers it. Editor-side architecture lives in the editor's own `CLAUDE.md` ("RTL / writing direction").
+auto-detect covers it. Editor-side architecture lives in the editor's own `NOTES.md` ("RTL / writing direction").
 
 **Empty-input right inset.** `ChatTextInputPanelNode.calculateTextFieldRealInsets` reserves the action-control slot
 on the field's right (`actionControlsWidth - 10`). The effective per-layout call (applied to the rich node) passes
@@ -238,11 +238,11 @@ All inline / structural features round-trip losslessly through the native compos
   **sends as InstantPage `.slideshow`** instead of `.collage` (both forward converters branch on it; the
   reverse recovers it on edit). The toggle button that flips the mode is **article-editor only** (left of
   "+"); the composer stays mosaic-only. Design + plan:
-  `docs/superpowers/{specs,plans}/2026-07-17-richtext-media-layout-toggle*`. **Authoring is split:** per-cell
+  `docs/design/{specs,plans}/2026-07-17-richtext-media-layout-toggle*`. **Authoring is split:** per-cell
   delete-one is wired in both hosts; "Add another photo/video" and the layout toggle are wired in the
   **article editor**'s chrome only — the composer's in-place Add is a deferred follow-up (the composer
   already renders/edits multi-media from sent albums and drafts). Design + plan:
-  `docs/superpowers/{specs,plans}/2026-07-08-richtext-multi-media-container*`.
+  `docs/design/{specs,plans}/2026-07-08-richtext-multi-media-container*`.
   **Media spoilers (added 2026-07-08).** A photo/video can be marked a Telegram-style spoiler (dust-covered
   until tapped), per **item**: `MediaItem.isSpoiler` (editor Core) ↔ `ChatInputMediaItem.isSpoiler`
   (both additive, optional-Codable, absent ⇒ `false`, so all existing docs/drafts/messages decode
@@ -263,7 +263,7 @@ All inline / structural features round-trip losslessly through the native compos
   InstantPage persistence path, not just Postbox), and BOTH send converters (`ChatInputContentInstantPage`
   composer + `InstantPageBuilder` article). **Sent/received message render** (revealable dust with first-tap
   reveal → then gallery) is in `instantpage-richtext.md`. Design + plan:
-  `docs/superpowers/{specs,plans}/2026-07-08-richtext-media-spoiler*`. **All sim tests run on the iPhone 17 Pro
+  `docs/design/{specs,plans}/2026-07-08-richtext-media-spoiler*`. **All sim tests run on the iPhone 17 Pro
   K3 sim.**
 - **Location maps:** a picked location is a `Block.media` with **`MediaKind.location`** whose `mediaID` resolves to
   a `TelegramMediaMap`. A map is an **id-less** `Media`, so the host mints a deterministic `"map:lat:long"` key
@@ -325,7 +325,7 @@ as a **`RichTextMessageAttribute`** carrying an `InstantPage`, rendered by the V
 > not collapsing to bullet) → `InstantPageListItem.checked`. A checklist is a list ⇒ already non-entity-expressible
 > ⇒ routes to the rich `.instantPage` send path with no change. Recipient checkboxes are display-only; the sender
 > re-edits via the reverse bridge. The editor side (tappable checkbox, creation, geometry) is in
-> `RichTextEditor/CLAUDE.md`.
+> `RichTextEditor/NOTES.md`.
 
 - **Send** (`ChatControllerNode.sendCurrentMessage`): reads the structural `composeInputState.content`. When
   `editMessage == nil && !content.isEntityExpressible() && !content.isEmpty`, enqueues **one**

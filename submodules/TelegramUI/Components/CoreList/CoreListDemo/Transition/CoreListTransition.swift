@@ -8,8 +8,7 @@ import QuartzCore
 /// `submodules/ComponentFlow/Source/Base/Transition.swift`. The `Animation`/`Curve` case shape is
 /// identical, so `CoreListTransitionBridge.swift` in TelegramUI maps between the two case-for-case.
 ///
-/// Deliberate divergences, all recorded in
-/// `docs/superpowers/specs/2026-07-27-corelist-transition-design.md`:
+/// Deliberate divergences:
 ///
 /// - **A zero duration is immediate.** ComponentFlow treats only `.none` as immediate;
 ///   `.curve(duration: 0, …)` still animates there. CoreList's model settles a zero-duration

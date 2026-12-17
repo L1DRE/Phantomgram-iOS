@@ -197,12 +197,12 @@ reach the hook. The group engine no longer sets `ice_transport_factory`.
 
 ## Rollout
 
-Four commits: tgcalls (transport, factory, engines, tests, CLAUDE.md), webrtc
+Four commits: tgcalls (transport, factory, engines, tests, NOTES.md), webrtc
 (revert the three behaviour patches, add the three seams), tgcalls group
 engine (hook, remove the decorator), telegram-ios (pointer bumps, BUILD,
-TgVoipWebrtc CLAUDE.md, this spec). `network_use_mtproto` stays default-off,
+TgVoipWebrtc NOTES.md, this spec). `network_use_mtproto` stays default-off,
 so production is unaffected until the A/B is re-run; the group reference
-engine stays behind its Debug Settings switch. Both CLAUDE.md files lose the
+engine stays behind its Debug Settings switch. Both NOTES.md files lose the
 "mutual filtering" and "inactive DtlsTransport" invariants and gain the seam
 list.
 

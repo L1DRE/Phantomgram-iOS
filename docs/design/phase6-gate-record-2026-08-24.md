@@ -66,7 +66,7 @@ under `InputBackend/` are both `///` lines discussing an iOS-18 property. Real r
    surviving rotation / keyboard-resize (Task 41); floating cursor + teardown mid-gesture, confirming no
    bright caret remains (Task 42).
 3. ~~Three candidate defects awaiting a decision.~~ **DECIDED 2026-08-24 — see
-   `docs/superpowers/richtext-stock-divergences-followups.md`.** All three were verified as **pre-seam
+   `docs/design/richtext-stock-divergences-followups.md`.** All three were verified as **pre-seam
    behaviour PINNED IN PHASE 0** (Tasks 3, 5 and 7 — suites created *before any seam work*, whose purpose
    is to stop later tasks changing behaviour silently). Stage 1's charter is zero behaviour change, so
    altering any of them would be both the forbidden thing **and** a break of the tests that exist to catch

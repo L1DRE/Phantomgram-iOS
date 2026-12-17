@@ -40,8 +40,8 @@ final class InstantPageInlineAttachmentWrappingTests: XCTestCase {
         return .textCustomEmoji(fileId: fileId, alt: "🙂")
     }
 
-    /// `EngineMedia.Id`, not the raw Postbox `MediaId` — TelegramCore does not re-export Postbox (see
-    /// the engine typealias cheat sheet in the root CLAUDE.md); the two are the same type.
+    /// `EngineMedia.Id`, not the raw Postbox `MediaId` — TelegramCore does not re-export Postbox;
+    /// the two are the same type.
     private func inlineImage(_ id: Int64 = 1, side: Int32 = 40) -> RichText {
         return .image(id: EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: id),
                       dimensions: PixelDimensions(width: side, height: side))

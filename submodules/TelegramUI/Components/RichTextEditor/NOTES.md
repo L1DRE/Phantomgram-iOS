@@ -142,8 +142,7 @@ TextKit and `CTTypesetterSuggestLineBreak` was measured at **50/50** over a 10-s
 unconditional. **Runtime-checked in the chat composer**, which is what surfaced the outer-padding
 problem the `edgeSpacingReduction` trim above fixes — a reminder that measured parity against the
 renderer's functions does not by itself mean a host's field reads right. **Still unverified on screen:**
-the composer-vs-sent-bubble and article-editor-vs-sent-message side-by-side comparisons. If you have the
-`mcp__XcodeBuildMCP__*` tools, those are the two screenshots worth taking; a code block still will not
+the composer-vs-sent-bubble and article-editor-vs-sent-message side-by-side comparisons. Those are the two screenshots worth taking; a code block still will not
 match exactly (the editor draws `monospacedSystemFont` where the renderer uses Menlo, and nothing reads
 `metrics.codeBlock` yet) — though its GEOMETRY is now shared, via `metrics.code` (see below).
 
@@ -426,7 +425,7 @@ field** (keeps Core markdown-clean). The encode/decode + the chat-attribute emit
 (the Date menu item remains a no-op — this is preservation only; **code-block round-tripping + creation landed in the
 follow-up note below**). **Known accepted limitation:** a `textUrl` whose string equals a
 `tg://` marker (via markdown/paste/edit) is reinterpreted as a mention/date on round-trip — low-probability,
-documented in `MentionDateMarkers.swift`. Spec/plan in `docs/superpowers/{specs,plans}/2026-06-18-richtext-composer-bridge-gaps*`.
+documented in `MentionDateMarkers.swift`. Spec/plan in `docs/design/{specs,plans}/2026-06-18-richtext-composer-bridge-gaps*`.
 
 **Load-bearing invariant — the iOS-16 edit menu needs `Display.Window1.hitTest` to forward to it.**
 `UIEditMenuInteraction` hosts its menu in a top-level `_UIEditMenuContainerView` subview of the app window.
@@ -473,7 +472,7 @@ toggles back to body paragraphs split on `"\n"`; wired to the composer's Format�
 flat-mapping counts a code block's interior. Full SwiftPM suite green (Core 102 + UIKit 714); the app build +
 `TextFormatTests` are green; **no logged-in-sim pass yet** (non-gating). The composer flat-coordinate mapping
 and the position axis were the load-bearing reuse points — code blocks added zero new invariants there. Spec/plan:
-`docs/superpowers/{specs/2026-06-19-richtext-code-block-design.md,plans/2026-06-19-richtext-code-block.md}`.
+`docs/design/{specs/2026-06-19-richtext-code-block-design.md,plans/2026-06-19-richtext-code-block.md}`.
 
 **Code-block LANGUAGE field + syntax highlighting (added 2026-08-25).** A code block's language is
 **authored in an always-visible, editable line at the top of the band**, and code is syntax-highlighted in
@@ -665,14 +664,14 @@ into the editor's canvas — `ASDisplayNode.hitTest` is forwarded to by `_ASDisp
 re-entrancy guard, so `super.hitTest` is the standard UIView pass). Build-verified only.
 
 The host action bar (12 icon actions + ContextUI context menus) lives in the separate `RichTextAttachmentScreen`
-module, not this package. Full session handoff: `~/Documents/RichTextEditor/docs/superpowers/handoffs/2026-06-12-richtext-session-handoff.md`.
+module, not this package. Full session handoff: `~/Documents/RichTextEditor/docs/design/handoffs/2026-06-12-richtext-session-handoff.md`.
 
 **Session updates (2026-06-13 → 06-16, branch `feature/richtext-message-serialization`).** All TDD'd, full
 SwiftPM suite green (657 UIKit tests + Core). No runtime/app pass yet; the conversion + `RichTextAttachmentScreen`
 + Demo edits are Bazel/xcodegen (not SwiftPM-compiled) so verified by inspection only. The later items
 (edit-menu auto-dismiss, Select-All-image delete, quote affordances, content margins, the parent-driven layout
 sweep) extend this block below; the layout sweep also has a spec/plan pair in
-`docs/superpowers/{specs,plans}/2026-06-16-richtext-parent-driven-layout*`.
+`docs/design/{specs,plans}/2026-06-16-richtext-parent-driven-layout*`.
 - **Type scale + `Title` removed.** `ParagraphStyleName` is now `heading1, heading2, heading3, body, caption,
   quote` (no `title`; no backwards-compat decode shim — a persisted `"title"` simply fails to decode). Sizes
   (`StyleSheet`, as of 2026-06-13): H1 24 / H2 21 / H3 19 **serif**, Body 17 sans, Caption 15 sans, Quote 17
@@ -749,7 +748,7 @@ sweep) extend this block below; the layout sweep also has a spec/plan pair in
   back-compat Codable decode keep every existing call site and persisted document unchanged). It stays
   **one atom** in the position model regardless of item count (`DocumentTree` still emits one `.mediaAtom`
   per block), so `nodeSize`/`textStart`/caret/select-all/covered-delete below are unaffected —
-  multiplicity lives only in `items` and the mosaic render (`RichTextEditorMediaView`'s `CLAUDE.md`;
+  multiplicity lives only in `items` and the mosaic render (`RichTextEditorMediaView`'s `NOTES.md`;
   send/edit round-trip in `docs/richtext-composer.md` §4 and `docs/instantpage-richtext.md`).
 - **`MediaItem.isSpoiler` — per-item media spoiler** (added 2026-07-08): optional-Codable `Bool` (absent ⇒
   `false`, back-compat). Toggled by `DocumentCanvasView.toggleMediaSpoiler(blockID:itemIndex:)` (in-place
@@ -763,7 +762,7 @@ sweep) extend this block below; the layout sweep also has a spec/plan pair in
   (`RichTextEditorMediaView`) hosts a `MediaDustNode` per spoiler cell with `revealOnTap = false`,
   non-interactive so taps still select. The revealable message-side render + wire/persistence round-trip are
   in `docs/instantpage-richtext.md` + `docs/richtext-composer.md` §4. Design/plan:
-  `docs/superpowers/{specs,plans}/2026-07-08-richtext-media-spoiler*`.
+  `docs/design/{specs,plans}/2026-07-08-richtext-media-spoiler*`.
 - **Backspace targeting a media block replaces it with an empty body paragraph IN PLACE** (2026-06-27, supersedes
   the older per-case media-backspace rules). `replaceMediaWithEmptyParagraphOutcome(at:)` removes the media block and
   drops a fresh empty `.body` paragraph in its slot, caret there — NOT the old delete-and-merge-into-the-block-above
@@ -1120,7 +1119,7 @@ yet — verify via an RTE-active composer (`forceNewTextInput` ON — Debug Sett
   cold-start may leave the FIRST tap-to-fix guesses empty (separate engine from the native preheat); the
   `.correction` stash + revert are best-effort infra. Minor cleanups: share the `stashedAlternatives` lookup
   between `spellingGuesses`/`revertTarget`; `if let` the legacy `revertTo!`. Spec/plan:
-  `docs/superpowers/{specs/2026-07-14-richtext-native-textchecking-design.md,plans/2026-07-14-richtext-native-textchecking.md}`;
+  `docs/design/{specs/2026-07-14-richtext-native-textchecking-design.md,plans/2026-07-14-richtext-native-textchecking.md}`;
   the RE + spike record is the `project_uitextcheckingcontroller_spike` memory.
 
 ## DEBUG layout overlay (added 2026-06-28, `RichTextEditorView+DebugOverlay.swift`)
@@ -1607,7 +1606,7 @@ that nesting level. So the band's interior side padding IS the paragraph inset; 
 - This closed two real parity breaks: interior padding was 9/**22** here (it read `quoteTrailingInset`)
   against the renderer's 9/9, and vertical padding a raw 3pt against its font-box-corrected 6pt.
 
-Renderer side + the design record: `docs/superpowers/specs/2026-08-18-code-block-edge-to-edge-design.md`.
+Renderer side + the design record: `docs/design/specs/2026-08-18-code-block-edge-to-edge-design.md`.
 
 
 ## Status
@@ -1672,7 +1671,7 @@ case; the host-tail empty is the general one and lives here in Core, shared by b
 
 **Host plain-text transform hook + two-step paste (2026-07-24, markdown-on-paste).** `RichTextEditorView.plainTextFragmentTransformer: ((String) -> Document?)?` (forwarded to `DocumentCanvasView`) lets a host convert pasted PLAIN text into a rich `Document` — the editor stays markdown-agnostic (the composer/article hosts inject a CommonMark parser; see `docs/richtext-composer.md` §7). `paste(_:)` consults it only when the pasteboard has **no** richer rep (fragment/RTF) and it returns a non-empty `Document`, then runs `pasteMarkdownTwoStep(plainText:rich:)`: step 1 splices the RAW text (`spliceFragmentInEditing`, one undo step), step 2 — **deferred to the next run-loop cycle** — `replaceRange`s it with `rich`. Two events are REQUIRED for two undo groups: the private `UndoManager` uses default `groupsByEvent`, so a synchronous step 2 would coalesce into one group (one undo would wipe the paste instead of reverting rich→plain). Step 1 sets **`suppressHostChangeNotification`** so `notifyContentSizeChanged()` (gated at its definition — `setBlocks` also calls it) and the `editing {}` trailing `refreshSelectionUI()`/`onSelectionChange()` no-op, keeping the intermediate raw-text state off-screen (no text flash, no caret jump — the caret moves once, in step 2). Undo therefore steps rich → plain → gone.
 
-**RTF export is hand-rolled and emits real tables (2026-06-25, `RTFConversion.swift`).** iOS has **no `NSTextTable` / `NSParagraphStyle.textBlocks`** (AppKit-only) — confirmed by spike — so `NSAttributedString` cannot represent or round-trip a real RTF table; a genuine table can only be produced by emitting the control words by hand. So `rtfData(from:)` now builds the **entire** RTF document by hand for ALL documents (one path; the old `NSAttributedString` export is gone) via one shared inline-run encoder (`inlineRTF`) + `escapeRTFText` (UTF-16 `\u<signed-16>?` escaping). Tables emit `\trowd`/`\trhdr`/`\cellx<cumulative-twips>`/`\intbl`/`\cell`/`\row` (`tableRTF`), so a Telegram table copied into Word/Pages/Notes becomes a **real table**. Parity kept on export (not added): no list markers, no foreground/theme colors, media-in-cell dropped, cell background colors dropped. Custom emoji ride the `tg://emoji?id=<id>&n=<seq>` hyperlink marker (the `&n=` per-export sequence stops adjacent identical emoji from coalescing). Spec/plan: `docs/superpowers/{specs/2026-06-25-richtext-rtf-tables-design.md,plans/2026-06-25-richtext-rtf-tables.md}`.
+**RTF export is hand-rolled and emits real tables (2026-06-25, `RTFConversion.swift`).** iOS has **no `NSTextTable` / `NSParagraphStyle.textBlocks`** (AppKit-only) — confirmed by spike — so `NSAttributedString` cannot represent or round-trip a real RTF table; a genuine table can only be produced by emitting the control words by hand. So `rtfData(from:)` now builds the **entire** RTF document by hand for ALL documents (one path; the old `NSAttributedString` export is gone) via one shared inline-run encoder (`inlineRTF`) + `escapeRTFText` (UTF-16 `\u<signed-16>?` escaping). Tables emit `\trowd`/`\trhdr`/`\cellx<cumulative-twips>`/`\intbl`/`\cell`/`\row` (`tableRTF`), so a Telegram table copied into Word/Pages/Notes becomes a **real table**. Parity kept on export (not added): no list markers, no foreground/theme colors, media-in-cell dropped, cell background colors dropped. Custom emoji ride the `tg://emoji?id=<id>&n=<seq>` hyperlink marker (the `&n=` per-export sequence stops adjacent identical emoji from coalescing). Spec/plan: `docs/design/{specs/2026-06-25-richtext-rtf-tables-design.md,plans/2026-06-25-richtext-rtf-tables.md}`.
 
 **RTF import is a custom pure-Foundation parser in Core (2026-06-25, `RichTextEditorCore/Serialization/RTFTokenizer.swift` + `RTFImport.swift`).** Because iOS `NSAttributedString` flattens all block structure (no `NSTextTable`/`textLists`), a custom lexer (`RTFTokenizer`: groups, control words, `\'XX` cp1252, `\uN` signed-16 + surrogate + `\uc` skip, escapes) feeds a group-state document builder (`RTFDocumentParser`) that **reconstructs tables / headings / code / lists** + inline runs/links/emoji from third-party RTF (Word/Pages/web). `fragment(fromRTF:)` (UIKit) tries `RTFImport.document(fromRTF:)` **first** and falls back to the old `NSAttributedString` path only on hard failure (not-RTF / zero blocks) — so exotic RTF is never worse than the flatten, and the editor's own export→import now **round-trips structure losslessly** (the `RTFConversionTests` round-trip suite is the parse-compat gate; pure-Foundation parser is `swift test`-able on macOS via `RTFImportTests`/`RTFImportCorpusTests`). Heuristics (text always survives, only block style may differ): heading by font size (`\fsN/2` ≥23→H1/20–22→H2/18–19→H3), all-mono paragraph→code block, best-effort lists (`\ilvl`/`\listtext` marker→`.bullet`/`.ordered`+level). **Imported links whose anchor text IS their own URL are stripped to plain text** — `fragment(fromRTF:)` runs
 `Document.strippingSelfReferentialLinks()` on BOTH the custom-parser and `NSAttributedString`-fallback results.
@@ -1684,7 +1683,7 @@ producer applies — an added `mailto:` / `http(s)://` scheme (the latter only w
 its own), a percent-encoded path, a trailing `/` — and is a **deliberate duplicate** of `TextFormat`'s
 `chatInputLinkIsSelfReferential` (Core cannot import app modules; keep the two rules in step). The composer's
 markdown-on-paste path applies the same rule host-side — see `docs/richtext-composer.md` §7.
-Non-goals: colors, nested tables, full Word list-table fidelity, images, codepage beyond cp1252. Graceful degradation: unknown control words → no-op; unknown/`{\*\…}` destinations consumed to their `}`; never crashes. **Paragraph breaks (load-bearing, fixed 2026-06-26 — the "pasting removes newlines" bug):** Cocoa/AppKit (TextEdit, Notes, Safari, Mail, Pages — i.e. *every* rich-app copy) serializes a paragraph break as a **backslash immediately followed by a literal CR/LF** (`a\⏎b`), which the RTF spec defines as equivalent to `\par` — NOT a literal `\par` (only the editor's own export and hand-written test RTF use literal `\par`, which is why this slipped the original suite). `RTFTokenizer` therefore maps `\`+CR/LF (CRLF collapsed to one) to a `\par` token; without it every cross-app paste glued all paragraphs into one. **Empty paragraphs survive:** an explicit `\par` is a paragraph *terminator*, so `flushParagraph(allowEmpty:)` emits an empty body paragraph for two consecutive `\par` (a blank line); the implicit end-of-document flush passes `allowEmpty:false`, so a doc with no trailing `\par` gains no spurious empty final paragraph. (Raw, un-backslashed CR/LF stays ignored per spec; `\line` is still a soft in-paragraph break.) Regression-guarded by `RTFImportTests.test_backslash*`/`test_*Par*` + `RTFImportCorpusTests.test_cocoaStyle_*`. Spec/plan: `docs/superpowers/{specs/2026-06-25-richtext-rtf-import-design.md,plans/2026-06-25-richtext-rtf-import.md}`.
+Non-goals: colors, nested tables, full Word list-table fidelity, images, codepage beyond cp1252. Graceful degradation: unknown control words → no-op; unknown/`{\*\…}` destinations consumed to their `}`; never crashes. **Paragraph breaks (load-bearing, fixed 2026-06-26 — the "pasting removes newlines" bug):** Cocoa/AppKit (TextEdit, Notes, Safari, Mail, Pages — i.e. *every* rich-app copy) serializes a paragraph break as a **backslash immediately followed by a literal CR/LF** (`a\⏎b`), which the RTF spec defines as equivalent to `\par` — NOT a literal `\par` (only the editor's own export and hand-written test RTF use literal `\par`, which is why this slipped the original suite). `RTFTokenizer` therefore maps `\`+CR/LF (CRLF collapsed to one) to a `\par` token; without it every cross-app paste glued all paragraphs into one. **Empty paragraphs survive:** an explicit `\par` is a paragraph *terminator*, so `flushParagraph(allowEmpty:)` emits an empty body paragraph for two consecutive `\par` (a blank line); the implicit end-of-document flush passes `allowEmpty:false`, so a doc with no trailing `\par` gains no spurious empty final paragraph. (Raw, un-backslashed CR/LF stays ignored per spec; `\line` is still a soft in-paragraph break.) Regression-guarded by `RTFImportTests.test_backslash*`/`test_*Par*` + `RTFImportCorpusTests.test_cocoaStyle_*`. Spec/plan: `docs/design/{specs/2026-06-25-richtext-rtf-import-design.md,plans/2026-06-25-richtext-rtf-import.md}`.
 
 **Other open work:** Phase 5e images toolbar (Photos/Files picker, alignment toggle, interactive drag-resize); Phase 6b new
 paragraph styles (Subtitle / Code) + a Dash list marker (Caption landed 2026-06-13 as a render-only style); Phase 6c floating pill keyboard toolbar
@@ -1695,13 +1694,11 @@ layout; emoji count-virtualization); spoiler a11y (VoiceOver hiding of unreveale
 
 ## Workflow
 
-Phase-by-phase, each its own cycle: **brainstorm (`superpowers:brainstorming`) → spec → plan → TDD /
-`superpowers:subagent-driven-development` (test after each task) → holistic review →
-`superpowers:finishing-a-development-branch`** on a feature branch. Commit messages end with the
-`Co-Authored-By` trailer.
+Phase by phase, each its own cycle: spec → plan → test-first implementation (tests after each task) →
+review, on a feature branch.
 
 **Design docs are not in-tree.** The per-phase specs, plans, spike findings, and handoffs live only in the
-pre-move archive at `~/Documents/RichTextEditor/docs/superpowers/{specs,plans,spikes,handoffs}/`. The
+pre-move archive at `~/Documents/RichTextEditor/docs/design/{specs,plans,spikes,handoffs}/`. The
 foundational two: the main design spec (`2026-05-30-ios-rich-text-editor-design.md`) and the
 table-selection **spike findings** (`2026-05-30-table-selection-spike-findings.md` — the API learnings that
 drove the single-`UITextInput` architecture and its caveats).

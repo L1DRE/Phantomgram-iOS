@@ -2,7 +2,7 @@
 
 `CoreListChatHistoryBackend` (`submodules/TelegramUI/Sources/CoreListChatHistoryBackend.swift`) is an
 alternative chat-history list backend built on the vendored `CoreList` module's `CoreVirtualListView`
-(a from-scratch UIKit virtualized list — see `submodules/TelegramUI/Components/CoreList/CLAUDE.md`).
+(a from-scratch UIKit virtualized list — see `submodules/TelegramUI/Components/CoreList/NOTES.md`).
 
 ## Selection
 
@@ -24,7 +24,7 @@ The chosen backend is published as `ChatHistoryListNodeImpl.usesCoreListBackend`
 that is deliberately CoreList-only must read that**, not re-derive the policy — one site already
 drifted when the default moved and the Debug Settings switch stopped being the whole answer.
 
-See the "ChatHistoryListNode composition" section of the root `CLAUDE.md` for the backend seam
+See the "ChatHistoryListNode composition" section of the root `NOTES.md` for the backend seam
 (`ChatHistoryListViewBackend`) this conforms to.
 
 ## Scope
@@ -237,7 +237,7 @@ what reads it. Note `ChatMessageItemImpl` assigns `contentSize`/`insets` itself 
 > and produced the wobble this compensation was invented to hide. Additive properties, row position
 > included, still resume analytically and must: the pass has already overwritten the base a presented
 > sample would have to be measured against, and sampling one anyway double-counted every displacement.
-> See `submodules/TelegramUI/Components/CoreList/CLAUDE.md`. The section is kept
+> See `submodules/TelegramUI/Components/CoreList/NOTES.md`. The section is kept
 > because the reasoning about *why* a decaying displacement cannot be retargeted like an ordinary
 > property is still correct, and still worth reading before adding one.
 
@@ -316,7 +316,7 @@ path from the row animation) but **not** a regression test for this.
 ## Item visibility
 
 `CoreVirtualListView` pushes each loaded row its visible rect through
-`CoreListItemView.visibleRectUpdated(_:)` (see the CoreList `CLAUDE.md` embedding-seam paragraph);
+`CoreListItemView.visibleRectUpdated(_:)` (see the CoreList `NOTES.md` embedding-seam paragraph);
 `CoreListNodeHostView` maps it onto `ListViewItemNode.visibility` — `subRect` is the rect as given,
 `fraction` is its overlap with the node's content box over that box's height, matching what
 `ListViewImpl` derives from `apparentContentFrame`. That property is what makes animated stickers,
@@ -468,7 +468,7 @@ Three things are load-bearing:
   question but is derived in `containerLayoutUpdated`, i.e. from a completed layout pass — which happens
   after the release, and for the system keyboard only once the dismissal has run its ~0.38s spring. It is
   the right concept at the wrong time; using it would halt a flight that had already been playing.
-- **Suppression is a zero-velocity release, not a skipped one.** See the CoreList `CLAUDE.md`
+- **Suppression is a zero-velocity release, not a skipped one.** See the CoreList `NOTES.md`
   scroll-engine seam: `.stop` still springs back from an overscrolled release, and it expires the
   repeated-flick streak exactly as a slow release would.
 - **It is installed only under the CoreList backend.** `ListViewImpl` implements the identical hook and
@@ -507,7 +507,7 @@ Granting simultaneity instead is invisible from the content side, because UIKit 
 delegate's yes and the refusals live elsewhere: a nested scroll view's UIKit default, and
 `ContextGesture`'s explicit `other is UIPanGestureRecognizer -> false`
 (`Display/Source/ContextGesture.swift:66`). Both were overridden in turn, and the second bug was the
-repair for the first — see the gotcha in the CoreList `CLAUDE.md` for the full mechanism.
+repair for the first — see the gotcha in the CoreList `NOTES.md` for the full mechanism.
 
 One consequence worth naming: starting a drag now cancels a pending long-press, where previously the
 press could still activate mid-drag. That is `ListViewImpl`'s behaviour — a drag past the threshold
@@ -570,7 +570,7 @@ sampling tick**, which is what a host wants: these callbacks all run per frame, 
 `ListViewImpl` reads settled endpoints too, but there the model *is* the presented value — that is why
 the original reasoning did not transfer. Verified in the app: with this fix (plus the two engine-side ones it
 shipped with) the occasional stutter while flinging through unloaded history is gone. See
-`submodules/TelegramUI/Components/CoreList/docs/superpowers/specs/2026-07-26-clock-free-mutation-pass-design.md`.
+`submodules/TelegramUI/Components/CoreList/docs/design/specs/2026-07-26-clock-free-mutation-pass-design.md`.
 
 ### Index lookup, relative offset, inset visibility
 
@@ -875,7 +875,7 @@ before silence:
 `-0.333 < -0.1`, so the control is kept; the list is genuinely at rest, so nothing re-reports; and
 `expandDistance = max(0.333 - 12, 0) = 0`, so it draws at zero expansion while its 94pt host view
 eats every tap. `Deceleration.settleIfNeeded` now clamps a settle to its edge — see the CoreList
-`CLAUDE.md` gotcha; `FlightLaunchPreconditionTests` inverted with it, since it had been asserting the
+`NOTES.md` gotcha; `FlightLaunchPreconditionTests` inverted with it, since it had been asserting the
 −1/3 rest as expected.
 
 **The lesson for this backend:** `ListViewImpl` cannot reach any of these states — a `UIScrollView`
@@ -905,7 +905,7 @@ The value participates in `isEqual(to:)` alongside `stableId`/`stableVersion`, s
 neighbors changed is unequal and re-applies. That is the backend's equivalent of `ListViewImpl`'s
 descriptor-diff invalidation.
 
-See the "Neighbor descriptors" section of the root `CLAUDE.md` for the load-bearing invariant: a
+See the "Neighbor descriptors" section of the root `NOTES.md` for the load-bearing invariant: a
 descriptor must encode everything a neighbor reads, or the omitted fact goes stale on screen.
 
 ## Floating headers and avatars
@@ -947,7 +947,7 @@ breaks the run, so an unread separator mid-day would float two pills for one dat
 
 Two CoreList additions serve this: `loadedAttachmentViews` (the attachment sibling of
 `loadedItemViews`, and the live set — departed runs are in the fade-out path) and
-`AttachmentOffsetMap.stickDistance(atOffset:)`. See the CoreList `CLAUDE.md` gotcha for why the
+`AttachmentOffsetMap.stickDistance(atOffset:)`. See the CoreList `NOTES.md` gotcha for why the
 attachment's frame and its stick distance deliberately solve at different offsets.
 
 ### Deferred
@@ -1098,7 +1098,7 @@ then tap scroll-to-bottom before the travel ends) drew the previous window throu
 first jump's outgoing strip was still parked in the viewport, and CoreList placed the second
 destination against the loaded window alone, which put it exactly on that strip for the whole
 travel. Fixed CoreList-side on 2026-09-29 (see "The outgoing strip is everything on its way out" in
-the CoreList `CLAUDE.md`) and locked by `CarouselChainOverlapTests`, including the chat's own shape
+the CoreList `NOTES.md`) and locked by `CarouselChainOverlapTests`, including the chat's own shape
 where the second jump reloads the very history the first one left. Runtime-verified in the chat
 on 2026-09-29.
 
@@ -1198,8 +1198,8 @@ While a bot streams a reply, the chat pins the user's last outgoing message to t
 Both backends realise it the same way — a latch for placement plus a clamped inset for scroll room —
 and CoreList's halves are `holdsPinnedRow` and `bottomEdgePinSlack`. The contract, the open
 released-state defect, and the three approaches already known not to fix it are in
-`submodules/TelegramUI/Components/CoreList/CLAUDE.md`;
-`docs/superpowers/specs/2026-08-04-corelist-pin-to-edge-design.md` describes the superseded
+`submodules/TelegramUI/Components/CoreList/NOTES.md`;
+`docs/design/specs/2026-08-04-corelist-pin-to-edge-design.md` describes the superseded
 slack-only mechanism.
 
 **The chat arms the latch exactly once per streamed answer.**
@@ -1229,7 +1229,7 @@ hold without a latch — CoreList had no latch then. A negative slack is placeme
 scroll-range quantity: it reached `loadedEdgeRange`'s minimum and extended the range into empty space,
 so on device a tall streaming reply **could not be scrolled down to at all** — it overscroll-bounced.
 The clamp is safe because the latch now owns placement, and the two are matched by construction (see
-`CoreList/CLAUDE.md`).
+`CoreList/NOTES.md`).
 
 Two consequences worth knowing:
 
@@ -1276,14 +1276,14 @@ while the reply streams (the held bubble's edge measured at the SAME PIXEL on ev
 30fps recording), and shows the shrinking slack below the reply. **The over-tall question, drag-away
 -and-re-latch, and a second send while pinned were confirmed on 2026-08-05.** Still not run: the
 keyboard, floating headers, and the scroll-to-bottom button — checks 5, 7 and 9 in
-`docs/superpowers/plans/2026-08-04-corelist-pin-to-edge.md`.
+`docs/design/plans/2026-08-04-corelist-pin-to-edge.md`.
 
 That same session found what this entry previously recorded as correct — "releases once the reply
 outgrows the viewport" — to be the clamp bug described above. It is not a release; the pin is supposed
 to hold until the user drags away or the flag clears, as it does on `ListViewImpl`. Fixed by letting
 the slack go negative.
 
-**Driving this chat from XcodeBuildMCP does not work well**, which is worth knowing before planning a
+**Driving this chat with UI automation does not work well**, which is worth knowing before planning a
 check around it. Beyond the accessibility gaps already recorded (the scroll-to-bottom button, gutter
 avatars and date-header pills are not in the tree), a *streaming* bot chat invalidates the runtime UI
 snapshot faster than a follow-up call can use it, so `swipe`/`tap` fail with `SNAPSHOT_EXPIRED` in a
@@ -1407,7 +1407,7 @@ cases, the deferral included.
 
 Under reduce-motion or with an ad in view the flag is still set but no morph runs
 (`ChatControllerNode.swift:5464`), so the row simply appears rather than animating in — accepted, see
-`docs/superpowers/specs/2026-08-04-corelist-insertion-fade-design.md`.
+`docs/design/specs/2026-08-04-corelist-insertion-fade-design.md`.
 
 Related: a send that happens while the bottom-edge pin is held takes no `scrollToItem` at all (see
 "Pin to bottom edge"), so the calibration above is exercised on both paths. Until
@@ -1440,7 +1440,7 @@ reads `presented − model` on every bound live layer at the START of the next p
 that quantity. An animation the backend added itself is indistinguishable from a track the model owns,
 so a second message landing mid-slide would resume against a displacement the model never issued —
 the same class of double-count that shipped once as every row snapping a whole growth backwards (see
-"Granular animation contract" in the CoreList `CLAUDE.md`). Going through
+"Granular animation contract" in the CoreList `NOTES.md`). Going through
 `CoreVirtualListView.animateInsertedBlock(identities:origin:transition:)` also makes an overlapping
 arrival compose: `transitionPositionOffset` folds the in-flight `currentOffset` into the new track.
 

@@ -8,7 +8,7 @@ import UIKit
 /// of whatever animates the viewport: a `.keyframe` flight parks it at the flight's DESTINATION, and a
 /// programmatic `scrollTo` leaves the settled endpoint there while the additive `viewportOffset` track
 /// carries the motion. A host converting through `contentHost` therefore reads destination-space geometry
-/// for the whole animation. See docs/superpowers/plans/2026-07-26-presented-geometry-for-hosts.md.
+/// for the whole animation.
 final class PresentedGeometryTests: XCTestCase {
 
     private func fixture(rows: Int = 200, mode: TestScrollEngine.DecelerationMode = .keyframe)

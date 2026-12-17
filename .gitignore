@@ -73,9 +73,6 @@ submodules/TelegramCore/FlatSerialization/Sources/*
 **/.build/**
 spm-files
 xcode-files
-/.claude/
-**/.claude/settings.local.json
 /buildbox/*
 **/node_modules/
 tools/sim-watcher/dist/
-.mcp.json

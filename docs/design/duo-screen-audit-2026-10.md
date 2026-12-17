@@ -7,7 +7,7 @@ commit.
 
 ## Method
 
-- 298 screens (every `ViewController` subclass but two test doubles) were audited by read-only agents against a
+- 298 screens (every `ViewController` subclass but two test doubles) were audited against a
   brief: the posture table, the layout API, the user's decisions, and the bug classes below. Every screen got a row,
   either a finding or "n/a" with a reason.
 - Fixers changed only their own files; every fix had to reduce to the old expression with equal side insets and no

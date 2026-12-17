@@ -361,7 +361,7 @@ extension DocumentCanvasView {
         // selection-replace), landing exactly where the last keystroke left off. If so we skip
         // registerUndo entirely — the snapshot taken at the run's START already captures the pre-run
         // document, so one undo reverts the whole run. A caret move / kind switch / selection-replace
-        // fails this test and starts a fresh step; see docs/superpowers/specs/2026-07-01-richtext-undo-coalescing-design.md.
+        // fails this test and starts a fresh step.
         let continuesRun = coalescing != .none && beforeAnchor == beforeHead
             && (openUndoRun.map { $0.kind == coalescing && $0.caret == beforeHead } ?? false)
         // Every edit also moves the caret, so bracket the SELECTION change too — not just the text change.
@@ -660,14 +660,14 @@ extension DocumentCanvasView {
     /// would only delete.
     ///
     /// **THIS IS THE ONE PLACE THE PROSE MENTIONS ARE DESCRIBED, AND THEIR COUNT IS DELIBERATELY NOT
-    /// STATED.** It has been wrong at every pass — "three in `CLAUDE.md`, one in `+Media.swift`" at
+    /// STATED.** It has been wrong at every pass — "three in the notes, one in `+Media.swift`" at
     /// Task 36b, "six" at 36c's supplement, "four surviving" at 36c's review — which is Rule 15's case
     /// for describing the CLASS and letting a reader re-derive the members (`grep -rn deleteImageBox`).
     /// The class: every one of them attributes a media-delete path to this function, and **none of
     /// them is a caller.** The real paths are `deleteMediaBlock(id:)` (whole block: removes it from its
     /// OWN stack, appends an empty paragraph only if that stack would otherwise be empty, caret at the
     /// previous block's text end) and `deleteMediaItem(blockID:itemIndex:)` (one album cell). Two
-    /// `CLAUDE.md` mentions are legitimately HISTORICAL ("the old …", "Previously the image branch
+    /// mentions are legitimately HISTORICAL ("the old …", "Previously the image branch
     /// called …") and must stay; anything present-tense is wrong.
     func deleteImageBoxOutcome(at index: Int) -> RichTextInputCaretOutcome {
         guard boxes.indices.contains(index) else { return .unchanged }
@@ -1348,8 +1348,7 @@ extension DocumentCanvasView {
                 let parts = tmpCaption.split(at: active.local, newID: BlockID.generate())
                 // Rebuild via the CONTAINER initializer (`items:`), not the legacy single-media one — the
                 // legacy init wraps only `mediaBlock.mediaID`/`kind`/`naturalSize` (the FIRST item), which
-                // silently drops items[1...] for a multi-item (mosaic) container. See docs/superpowers/sdd
-                // task-7 notes.
+                // silently drops items[1...] for a multi-item (mosaic) container.
                 let newMedia = MediaBlock(id: mediaBlock.id, items: mediaBlock.items, displayWidth: mediaBlock.displayWidth,
                                           alignment: mediaBlock.alignment, caption: parts.0.runs)
                 let newMediaBox = MediaBlockBox(media: newMedia, mapper: mediaBox.mapper, width: effectiveWidth,

@@ -1,6 +1,4 @@
-# CLAUDE.md
-
-This file provides guidance to Claude Code (claude.ai/code) when working with this repository.
+# CoreList — developer notes
 
 > **How to use this file.** It is a map, not a substitute for the source. Each architecture section
 > ends with a **`📖 Read before changing:`** list. Read those files and the matching design before
@@ -122,7 +120,7 @@ selectable from the engine control.
 
 `ScrollEngine.offset` is **the physics scroll position, advanced once per frame** by whichever driver is
 running — never a sample of a running animation. See the gotcha below and
-`docs/superpowers/specs/2026-07-26-clock-free-mutation-pass-design.md`.
+`docs/design/specs/2026-07-26-clock-free-mutation-pass-design.md`.
 
 📖 **Read before changing:** `ScrollEngine.swift`, `UIKitScrollEngine.swift`,
 `PhysicsScrollEngine.swift`, `PhysicsScrollCore.swift`, `KeyframeFlight.swift`, and designs
@@ -247,7 +245,7 @@ frame answers false mid-animation, `ChatControllerLoadDisplayNode.swift:900-904`
 `pinToTopStableId`, and the `lowestPinnedItemIndex == nil` release fires — which is **permanent**, and
 cannot tell a transient absence from a real one.
 
-`docs/superpowers/specs/2026-08-04-corelist-pin-to-edge-design.md` (telegram-ios repo root) describes
+`docs/design/specs/2026-08-04-corelist-pin-to-edge-design.md` (telegram-ios repo root) describes
 the **superseded** slack-only mechanism; this section is the current contract.
 
 `activeWindow` is a pure settled `Window` value containing contiguous `(index, view, frame)` items.
@@ -354,7 +352,7 @@ default no-op, so item views opt in. `CoreListNodeHostView` (TelegramUI) maps it
 📖 **Read before changing:** `CoreVirtualListView.Window`, `buildWindow`, `render`,
 `rebalanceActiveWindow`, `loadedEdgeRange`, and design
 `docs/plans/2026-03-21-virtual-list-rewrite-design.md`, plus
-`docs/superpowers/specs/2026-07-22-projected-anchor-inset-transition-design.md` for inset transitions.
+`docs/design/specs/2026-07-22-projected-anchor-inset-transition-design.md` for inset transitions.
 
 ### `applyChanges`: the sole mutation entry point
 
@@ -546,7 +544,7 @@ block, so there is no implicit animation to suppress. (`SimpleLayer`/`nullAction
 standalone layers, which CoreList has none of.) Animation completions attach to the animation itself
 through `CAAnimation.setCoreListCompletion`, a copy of Display's `CALayerAnimationDelegate`, rather
 than to a transaction. See
-`docs/superpowers/specs/2026-07-27-corelist-transition-design.md`.
+`docs/design/specs/2026-07-27-corelist-transition-design.md`.
 
 **A new animation resumes from what the layer is RENDERING, not from the model's analytic value.**
 `ListAnimationModel.resumeValue` consults a provider `ListAnimationController` installs over its layer
@@ -816,8 +814,8 @@ strip. Genuine insert opacity and independent horizontal/extent properties still
 `CoreAnimationCompiler.swift`, the animation transaction in `CoreVirtualListView.swift`, and
 designs `docs/plans/2026-07-20-list-animation-model-design.md` and
 `docs/plans/2026-07-20-additive-viewport-scroll-design.md`, plus
-`docs/superpowers/specs/2026-07-21-ghost-block-boundary-witness-design.md` for departed-block motion and
-`docs/superpowers/specs/2026-07-22-projected-anchor-inset-transition-design.md` for geometry rebases.
+`docs/design/specs/2026-07-21-ghost-block-boundary-witness-design.md` for departed-block motion and
+`docs/design/specs/2026-07-22-projected-anchor-inset-transition-design.md` for geometry rebases.
 
 ### Self-update and view reuse
 
@@ -1492,11 +1490,11 @@ Animation an authority.
 
 ## Documentation authority
 
-`CLAUDE.md` is the repository map and concise current contract. Read the source files and retained
+`NOTES.md` is the repository map and concise current contract. Read the source files and retained
 designs named by each subsystem before making a non-trivial change.
 
 `docs/plans/` contains current foundational designs and reverse-engineering analyses.
-`docs/superpowers/specs/` contains current extensions to those designs.
+`docs/design/specs/` contains current extensions to those designs.
 `docs/plans/CHANGELOG.md` is a compact digest of landed work in the current granular-animation era.
 Completed execution plans, handoffs, result logs, proofs, and superseded architectures are retained
 only in Git history.

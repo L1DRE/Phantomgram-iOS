@@ -19,7 +19,7 @@ Current profile sources use live foreground extraction and a matching live backd
 
 ## UIKitCore investigation
 
-Inspected the `UIKitCore` document in Hopper MCP. The disassembly matches the symbols/offsets in the installed iOS 26.5 simulator image. Addresses below identify investigation sites; the app does not call absolute addresses or access private ivar offsets.
+Inspected the `UIKitCore` document in Hopper. The disassembly matches the symbols/offsets in the installed iOS 26.5 simulator image. Addresses below identify investigation sites; the app does not call absolute addresses or access private ivar offsets.
 
 - `0x4af1a4`, `_UIContextMenuLiquidMorphPresentationAnimation.prepareTransitionToView:` → `sub_4aea18`: installs menu/preview containers, applies final layout, and prepares animatable properties.
 - `0x4b0b70`, `performTransition` → `sub_4af1f8`: resolves source and destination previews; creates `_UILiquidMorphAnimation(morphables:)`; chooses direct versus attachment-point morph; coordinates completion with the menu controller.

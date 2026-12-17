@@ -59,8 +59,7 @@ final class PhysicsScrollCore {
     /// at the trajectory's `finalOffset` for the whole flight (`Trajectory+Keyframe.swift`
     /// `boundsOriginKeyframeAnimation` emits `offset(tᵢ) − finalOffset`, so the base must be the settled
     /// endpoint). Mid-flight it therefore holds the flight's DESTINATION — hundreds to thousands of points
-    /// from what is on screen. Reading it as a position is what produced the mid-flight mutation lurch; see
-    /// docs/superpowers/specs/2026-07-26-clock-free-mutation-pass-design.md.
+    /// from what is on screen. Reading it as a position is what produced the mid-flight mutation lurch.
     var offset: CGFloat { physics.y.offset }
     var isDecelerating: Bool { physics.y.phase == .decelerating }
     /// `_fastScrollMultiplier` — read by the engine to know whether a flight carries a streak.

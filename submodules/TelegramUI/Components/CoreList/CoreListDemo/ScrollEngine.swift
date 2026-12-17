@@ -86,8 +86,7 @@ protocol ScrollEngine: AnyObject {
     /// This exists so a caller never has to write `setOffset(offset)` to halt. Under a `.keyframe` flight
     /// that idiom is a trap: `offset` is per-frame stable, the call internally catches the flight at its
     /// true instantaneous position, and then the stale argument overwrites it — so the halt lands on the
-    /// last sampling tick's position instead of the current one. See
-    /// docs/superpowers/specs/2026-07-26-clock-free-mutation-pass-design.md.
+    /// last sampling tick's position instead of the current one.
     func haltMotionInPlace()
 
     /// Re-anchor an in-progress drag so the content stays where it is across an edge change the

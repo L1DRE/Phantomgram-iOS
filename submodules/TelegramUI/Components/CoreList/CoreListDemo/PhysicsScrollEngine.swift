@@ -79,7 +79,7 @@ final class PhysicsScrollEngine: NSObject, ScrollEngine {
     }
     private static let flightKey = "listDecelerationFlight"
 
-    /// Layer-LOCAL time (CLAUDE.md gotcha). Equals `CACurrentMediaTime()` only at default layer speed;
+    /// Layer-LOCAL time. Equals `CACurrentMediaTime()` only at default layer speed;
     /// reading it via `convertTime` keeps the flight sampler on CA's rendered position under slow-mo.
     private func localNow() -> CFTimeInterval { host.layer.convertTime(CACurrentMediaTime(), from: nil) }
 
@@ -134,8 +134,7 @@ final class PhysicsScrollEngine: NSObject, ScrollEngine {
     /// value; a consumer that reads it twice around its own work (the list does, three times per mutation
     /// pass) must not observe the scroll position moving underneath it. Sampling the flight here instead made
     /// every mid-flight `applyChanges` re-place the content where it was when the pass started — a backward
-    /// lurch of `velocity × pass duration`, up to 185pt measured. See
-    /// docs/superpowers/specs/2026-07-26-clock-free-mutation-pass-design.md.
+    /// lurch of `velocity × pass duration`, up to 185pt measured.
     ///
     /// The instantaneous position is deliberately NOT exposed: `catchFlight` samples
     /// `flight.liveOffset(now: localNow())` directly, which is the one operation that genuinely needs it.
@@ -422,7 +421,7 @@ final class PhysicsScrollEngine: NSObject, ScrollEngine {
         // the hand-off. Keeping it double-counts the frame and the release steps FORWARD by
         // `releaseHandOffFrames × frameTravel` (12pt at 120Hz, 23pt at 60Hz off a 3000 pt/s flick, twice
         // that under the repeated-flick multiplier). Keyframe-only — `.stepped` writes the model once
-        // per frame just as the drag does. CLAUDE.md has the full account; `FlightLaunchContinuityTests`
+        // per frame just as the drag does. `FlightLaunchContinuityTests`
         // locks it, and `FlightCatchContinuityTests` is the same seam sign-flipped at the catch.
         //
         // The probe still has to RUN, because it is a real integration frame and can END the

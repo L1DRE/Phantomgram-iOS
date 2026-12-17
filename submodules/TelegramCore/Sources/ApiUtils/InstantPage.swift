@@ -399,8 +399,7 @@ extension InstantPageBlock {
                 return .pageBlockBlockquote(Api.PageBlock.Cons_pageBlockBlockquote(flags: quoteFlags, text: text.apiRichText(), caption: caption.apiRichText()))
             }
             // `pageBlockBlockquoteBlocks` has no `collapsed` flag in the schema, so a multi-block quote
-            // sends without it and arrives expanded. Not an oversight — see the "Known gap" section of
-            // docs/superpowers/specs/2026-07-31-inline-button-split-and-blockquote-collapsed-design.md.
+            // sends without it and arrives expanded. This is a known gap of the schema.
             // Fixing it needs `pageBlockBlockquoteBlocks flags:# collapsed:flags.0?true` server-side.
             return .pageBlockBlockquoteBlocks(Api.PageBlock.Cons_pageBlockBlockquoteBlocks(blocks: blocks.compactMap { $0.apiInputBlock(mediaIdRemap: mediaIdRemap) }, caption: caption.apiRichText()))
         case let .pullQuote(text, caption):

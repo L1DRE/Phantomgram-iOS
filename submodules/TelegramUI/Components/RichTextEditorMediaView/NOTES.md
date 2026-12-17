@@ -115,7 +115,7 @@ above).
 
 **Non-identity state in `usesAspectFit`**: it is a `var` NOT in `RichTextMediaContentComponent.==` (equality stays `context ===` + `media.id` so the fetch binds once). `MediaItemNodeView` sets it **every layout pass** (single → true, mosaic cell → false), so a cell reused across a 1↔2 transition switches mode.
 
-Spec/plan retained in-tree: `docs/superpowers/{specs/2026-07-08-richtext-media-fit-blur-height-cap-design.md,plans/2026-07-08-richtext-media-fit-blur-height-cap.md}`.
+Spec/plan retained in-tree: `docs/design/{specs/2026-07-08-richtext-media-fit-blur-height-cap-design.md,plans/2026-07-08-richtext-media-fit-blur-height-cap.md}`.
 
 ## Dedicated add button (photo/video containers, added 2026-07-08)
 
@@ -123,7 +123,7 @@ Spec/plan retained in-tree: `docs/superpowers/{specs/2026-07-08-richtext-media-f
 
 `hitTest` returns the add button first (guarded on `!isHidden`) so it's tappable while the poster passes through to the editor. The interaction seam (hit-test pass-through, component-level return-or-nil, recognizer yielding) is documented in the Load-bearing invariants section above.
 
-Spec/plan in-tree: `docs/superpowers/{specs/2026-07-08-richtext-media-add-button-design.md,plans/2026-07-08-richtext-media-add-button.md}`.
+Spec/plan in-tree: `docs/design/{specs/2026-07-08-richtext-media-add-button-design.md,plans/2026-07-08-richtext-media-add-button.md}`.
 
 ## Future iterations (planned, not yet implemented)
 
@@ -169,7 +169,7 @@ mosaic-only.
   signature, so a toggle re-provides the view; the provider seam is 4-param
   `(items, blockID, displayMode, existing)`.
 
-Spec/plan in-tree: `docs/superpowers/{specs/2026-07-17-richtext-media-layout-toggle-design.md,plans/2026-07-17-richtext-media-layout-toggle.md}`.
+Spec/plan in-tree: `docs/design/{specs/2026-07-17-richtext-media-layout-toggle-design.md,plans/2026-07-17-richtext-media-layout-toggle.md}`.
 
 ## History
 
@@ -179,10 +179,10 @@ audio were intentionally left on the `StandaloneInstantPage*` views. (Per the Ri
 the per-phase design spec/plan are not retained in-tree — this file is the durable record.)
 
 Multi-media (mosaic) containers landed 2026-07-08 — full app build green. Design + plan are retained
-in-tree: `docs/superpowers/{specs/2026-07-08-richtext-multi-media-container-design.md,plans/2026-07-08-richtext-multi-media-container.md}`.
+in-tree: `docs/design/{specs/2026-07-08-richtext-multi-media-container-design.md,plans/2026-07-08-richtext-multi-media-container.md}`.
 
 Media aspect handling landed 2026-07-08 (full app build green) — single media now aspect-fit + blur,
 mosaic cells crop-to-fill, height capped at `min(1000, canvasWidth)`, box + renderer in lockstep.
-Spec/plan in-tree: `docs/superpowers/{specs/2026-07-08-richtext-media-fit-blur-height-cap-design.md,plans/2026-07-08-richtext-media-fit-blur-height-cap.md}`.
+Spec/plan in-tree: `docs/design/{specs/2026-07-08-richtext-media-fit-blur-height-cap-design.md,plans/2026-07-08-richtext-media-fit-blur-height-cap.md}`.
 
-Dedicated media add button landed 2026-07-08 (top-right corner Glass-styled +, article editor mosaic containers only; per-cell menu Delete-only; full app build green). Spec/plan in-tree: `docs/superpowers/{specs/2026-07-08-richtext-media-add-button-design.md,plans/2026-07-08-richtext-media-add-button.md}`.
+Dedicated media add button landed 2026-07-08 (top-right corner Glass-styled +, article editor mosaic containers only; per-cell menu Delete-only; full app build green). Spec/plan in-tree: `docs/design/{specs/2026-07-08-richtext-media-add-button-design.md,plans/2026-07-08-richtext-media-add-button.md}`.
