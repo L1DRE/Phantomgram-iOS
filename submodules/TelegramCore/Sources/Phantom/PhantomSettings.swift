@@ -44,6 +44,8 @@ public enum PhantomSettings {
         static let sendOfflineAfterOnline = "phantom.sendOfflineAfterOnline"
         static let scheduledSendInGhost = "phantom.scheduledSendInGhost"
         static let silentSendMode = "phantom.silentSendMode"
+        static let saveDeletedInBotChats = "phantom.saveDeletedInBotChats"
+        static let deletedMark = "phantom.deletedMark"
     }
 
     private static func bool(_ key: String, default defaultValue: Bool) -> Bool {
@@ -93,6 +95,23 @@ public enum PhantomSettings {
     public static var saveDeletedMessages: Bool {
         get { return bool(Key.saveDeletedMessages, default: false) }
         set { set(newValue, Key.saveDeletedMessages) }
+    }
+
+    /// Also keep deleted messages in chats with bots.
+    public static var saveDeletedInBotChats: Bool {
+        get { return bool(Key.saveDeletedInBotChats, default: true) }
+        set { set(newValue, Key.saveDeletedInBotChats) }
+    }
+
+    public static let defaultDeletedMark = "🗑"
+
+    /// Shown before the time of a message that was deleted and kept; may be empty.
+    public static var deletedMark: String {
+        get { return UserDefaults.standard.string(forKey: Key.deletedMark) ?? defaultDeletedMark }
+        set {
+            UserDefaults.standard.set(String(newValue.prefix(16)), forKey: Key.deletedMark)
+            NotificationCenter.default.post(name: PhantomSettings.didChangeNotification, object: nil)
+        }
     }
 
     /// Keep the previous text of edited messages.
@@ -310,7 +329,8 @@ public enum PhantomSettings {
         Key.showPeerId, Key.hideStories, Key.hidePhoneNumber, Key.compactSettingsMenu, Key.confirmStickers, Key.confirmGifs,
         Key.stripLinkTracking, Key.disableLinkPreviews, Key.hideContactsTab, Key.hideGiftButton,
         Key.confirmCalls, Key.shakeTogglesGhost, Key.bypassCopyProtection, Key.previewVoiceMessages,
-        Key.noVoiceAutoplay, Key.appSwitcherCover, Key.sendOfflineAfterOnline, Key.scheduledSendInGhost
+        Key.noVoiceAutoplay, Key.appSwitcherCover, Key.sendOfflineAfterOnline, Key.scheduledSendInGhost,
+        Key.saveDeletedInBotChats
     ]
 
     /// The switches and the ghost exceptions as JSON, to carry over to another install.
@@ -322,6 +342,7 @@ public enum PhantomSettings {
         }
         values[Key.ghostExceptions] = ghostExceptions.sorted()
         values[Key.silentSendMode] = silentSendMode.rawValue
+        values[Key.deletedMark] = deletedMark
         if let notes = defaults.dictionary(forKey: Key.peerNotes) as? [String: String], !notes.isEmpty {
             values[Key.peerNotes] = notes
         }
@@ -345,6 +366,9 @@ public enum PhantomSettings {
             if let value = values[key] as? Bool {
                 defaults.set(value, forKey: key)
             }
+        }
+        if let mark = values[Key.deletedMark] as? String {
+            defaults.set(String(mark.prefix(16)), forKey: Key.deletedMark)
         }
         if let mode = values[Key.silentSendMode] as? Int, SilentSendMode(rawValue: mode) != nil {
             defaults.set(mode, forKey: Key.silentSendMode)

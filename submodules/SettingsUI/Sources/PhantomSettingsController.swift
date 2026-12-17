@@ -8,6 +8,7 @@ import ItemListUI
 import PresentationDataUtils
 import AccountContext
 import TelegramUIPreferences
+import PromptUI
 
 /// One switch on the screen, bound to one `PhantomSettings` flag.
 private enum PhantomToggle: Int32 {
@@ -41,6 +42,7 @@ private enum PhantomToggle: Int32 {
     case appSwitcherCover
     case offlineAfterSending
     case scheduledSending
+    case saveInBotChats
 
     var value: Bool {
         switch self {
@@ -74,6 +76,7 @@ private enum PhantomToggle: Int32 {
         case .appSwitcherCover: return PhantomSettings.appSwitcherCover
         case .offlineAfterSending: return PhantomSettings.sendOfflineAfterOnline
         case .scheduledSending: return PhantomSettings.scheduledSendInGhost
+        case .saveInBotChats: return PhantomSettings.saveDeletedInBotChats
         }
     }
 
@@ -109,6 +112,7 @@ private enum PhantomToggle: Int32 {
         case .appSwitcherCover: PhantomSettings.appSwitcherCover = value
         case .offlineAfterSending: PhantomSettings.sendOfflineAfterOnline = value
         case .scheduledSending: PhantomSettings.scheduledSendInGhost = value
+        case .saveInBotChats: PhantomSettings.saveDeletedInBotChats = value
         }
     }
 }
@@ -124,6 +128,7 @@ private enum PhantomAction: Equatable {
     case openChannel
     case chooseSilentMode
     case openFilters
+    case editDeletedMark
 }
 
 /// The mod's Telegram channel: news, builds and support.
@@ -178,6 +183,7 @@ private let phantomToggleIcons: [PhantomToggle: UIImage] = {
     icons[.appSwitcherCover] = phantomIcon("Privacy", phantomIconGraphite)
     icons[.offlineAfterSending] = phantomIcon("LastSeen", phantomIconPink)
     icons[.scheduledSending] = phantomIcon("Away", phantomIconPink)
+    icons[.saveInBotChats] = phantomIcon("Bot", phantomIconViolet)
     return icons
 }()
 
@@ -201,6 +207,7 @@ private final class PhantomSettingsControllerArguments {
 private struct PhantomSettingsState: Equatable {
     var values: [Int32: Bool]
     var silentSendMode: Int = PhantomSettings.silentSendMode.rawValue
+    var deletedMark: String = PhantomSettings.deletedMark
     var filtersEnabled: Bool = PhantomFilters.filtersEnabled
     var filterCount: Int = PhantomFilters.filters.count
     var bannedCount: Int = PhantomFilters.shadowBanned.count
@@ -258,6 +265,8 @@ private struct PhantomStrings {
         case .failed: return t("не удалось проверить", "check failed")
         }
     }
+    var deletedMarkTitle: String { return t("Пометка удалённых", "Deleted Mark") }
+    var deletedMarkPrompt: String { return t("Знак перед временем удалённого сообщения. Оставьте пустым, чтобы не помечать.", "Shown before the time of a deleted message. Leave empty for no mark.") }
     var filtersTitle: String { return t("Фильтры и теневой бан", "Filters and Shadow Ban") }
     func filtersLabel(enabled: Bool, count: Int, banned: Int) -> String {
         var parts: [String] = []
@@ -288,7 +297,7 @@ private struct PhantomStrings {
     var ghostFooter: String { return t("Другие не увидят, что вы в сети, печатаете, прочитали сообщения, посмотрели истории или прослушали голосовые.", "Others won't see that you are online, typing, or have read their messages, watched their stories or played their voice messages.") }
     var detailsFooter: String { return t("Прочитанное остаётся прочитанным только на этом устройстве. «Прочитать при отправке»: когда вы пишете в чат, он отмечается прочитанным, как в обычном Telegram.", "What you read stays read only on this device. Mark Read When Sending: writing in a chat marks it as read, as the official app would.") }
     var historyHeader: String { return t("ИСТОРИЯ СООБЩЕНИЙ", "MESSAGE HISTORY") }
-    var historyFooter: String { return t("Удалённые сообщения помечаются значком 🗑 у времени. Старые версии текста — в меню сообщения, пункт «История правок». Сохранение исчезающих фото включайте до просмотра: оно действует только на входящие фото с таймером и на один просмотр. Всё хранится только на этом устройстве. Уже исчезнувшие фото не восстанавливаются; очистка кэша может удалить загруженные файлы.", "Deleted messages show 🗑 next to the time. Earlier versions of a text are in the message menu under Edit History. Enable Keep Disappearing Photos before viewing: it applies only to incoming timer and view-once photos. Everything stays on this device. Expired photos cannot be restored; clearing the cache may remove downloaded files.") }
+    var historyFooter: String { return t("Удалённые сообщения помечаются у времени знаком из «Пометки удалённых» (по умолчанию 🗑). Старые версии текста — в меню сообщения, пункт «История правок». Сохранение исчезающих фото включайте до просмотра: оно действует только на входящие фото с таймером и на один просмотр. Всё хранится только на этом устройстве. Уже исчезнувшие фото не восстанавливаются; очистка кэша может удалить загруженные файлы.", "Deleted messages show the Deleted Mark (🗑 by default) next to the time. Earlier versions of a text are in the message menu under Edit History. Enable Keep Disappearing Photos before viewing: it applies only to incoming timer and view-once photos. Everything stays on this device. Expired photos cannot be restored; clearing the cache may remove downloaded files.") }
     var interfaceHeader: String { return t("ИНТЕРФЕЙС", "INTERFACE") }
     var interfaceFooter: String { return t("Дата регистрации — оценка по ID, точность до нескольких месяцев. Нажатие на ID или дату копирует их. Аккаунтов можно добавить до 10.", "The registration date is estimated from the ID and can be off by a few months. Tap the ID or date to copy it. Up to 10 accounts can be added.") }
 
@@ -324,6 +333,7 @@ private struct PhantomStrings {
         case .appSwitcherCover: return t("Скрывать в многозадачности", "Hide in App Switcher")
         case .offlineAfterSending: return t("Оффлайн после отправки", "Offline After Sending")
         case .scheduledSending: return t("Отправлять отложенными", "Send as Scheduled")
+        case .saveInBotChats: return t("Удалённые в чатах с ботами", "Deleted in Bot Chats")
         }
     }
 
@@ -471,6 +481,8 @@ private func phantomSettingsEntries(strings: PhantomStrings, state: PhantomSetti
 
     header(.history, strings.historyHeader)
     toggle(.history, .saveDeleted)
+    toggle(.history, .saveInBotChats)
+    info(.history, strings.deletedMarkTitle, state.deletedMark, action: .editDeletedMark)
     toggle(.history, .saveEdits)
     toggle(.history, .keepPhotos)
     toggle(.history, .bypassCopyProtection)
@@ -529,6 +541,7 @@ public func phantomSettingsController(context: AccountContext) -> ViewController
     var presentAlertImpl: ((String) -> Void)?
     var openUrlImpl: ((String) -> Void)?
     var chooseSilentModeImpl: ((PhantomStrings) -> Void)?
+    var presentControllerImpl: ((ViewController) -> Void)?
 
     let checkUpdate: () -> Void = {
         updateStatePromise.set(.checking)
@@ -570,6 +583,13 @@ public func phantomSettingsController(context: AccountContext) -> ViewController
             })
         case .openJournal:
             pushControllerImpl?(phantomDeletedLogController(context: context))
+        case .editDeletedMark:
+            presentControllerImpl?(promptController(context: context, text: strings.deletedMarkPrompt, value: PhantomSettings.deletedMark, characterLimit: 16, apply: { value in
+                if let value {
+                    PhantomSettings.deletedMark = value.trimmingCharacters(in: .whitespacesAndNewlines)
+                    statePromise.set(PhantomSettingsState.current())
+                }
+            }))
         case .openFilters:
             pushControllerImpl?(phantomFiltersController(context: context, peerId: nil))
         case .exportSettings:
@@ -624,6 +644,9 @@ public func phantomSettingsController(context: AccountContext) -> ViewController
     openUrlImpl = { [weak controller] url in
         let presentationData = context.sharedContext.currentPresentationData.with { $0 }
         context.sharedContext.openExternalUrl(context: context, urlContext: .generic, url: url, forceExternal: false, presentationData: presentationData, navigationController: controller?.navigationController as? NavigationController, dismissInput: {})
+    }
+    presentControllerImpl = { [weak controller] c in
+        controller?.present(c, in: .window(.root))
     }
     chooseSilentModeImpl = { [weak controller] strings in
         let presentationData = context.sharedContext.currentPresentationData.with { $0 }

@@ -145,6 +145,10 @@ func phantomKeepDeletedMessages(transaction: Transaction, ids: [MessageId]) -> [
             remaining.append(id)
             continue
         }
+        if !PhantomSettings.saveDeletedInBotChats, let user = transaction.getPeer(id.peerId) as? TelegramUser, user.botInfo != nil {
+            remaining.append(id)
+            continue
+        }
         transaction.updateMessage(id, update: { current in
             var attributes = current.attributes
             attributes.append(PhantomDeletedMessageAttribute(date: now))

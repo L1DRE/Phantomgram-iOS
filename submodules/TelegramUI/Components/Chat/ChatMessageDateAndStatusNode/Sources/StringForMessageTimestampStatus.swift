@@ -253,7 +253,10 @@ public func stringForMessageTimestampStatus(
 
     // Phantom: a message the server deleted but this device kept.
     if message.phantomDeletedDate != nil {
-        dateText = "🗑 \(dateText)"
+        let mark = PhantomSettings.deletedMark
+        if !mark.isEmpty {
+            dateText = "\(mark) \(dateText)"
+        }
     }
 
     return dateText
