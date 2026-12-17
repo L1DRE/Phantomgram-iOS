@@ -21,7 +21,7 @@
 | `markReadAfterAction` | помечает чат прочитанным после своего действия | ✅ этот порт | `markReadOnSend` теперь также при реакции (`MessageReactions.swift`) и голосовании в опросе |
 | `useScheduledMessages` | в режиме призрака сообщение уходит как отложенное на «сейчас + несколько секунд»: сервер публикует его сам и не показывает автора в сети | ✅ этот порт | `phantomGhostOutgoingMessages` (`PhantomOutgoing.swift`): +12 с, кроме Избранного, секретных чатов, платных/уже отложенных |
 | `sendWithoutSound` (никогда / в призраке / всегда) | отправляет без звука (`silent`) | ✅ этот порт | там же; «Без звука: никогда / когда скрыт «в сети» / всегда» |
-| `suggestGhostModeBeforeViewingStory` | спрашивает перед открытием истории, включить ли призрак | ❌ | потом (story viewer) |
+| `suggestGhostModeBeforeViewingStory` | спрашивает перед открытием истории, включить ли призрак | ❌ | не сделано: истории открываются из 9 мест, а просмотр отмечается сразу при показе; честный вопрос «до» требует переделки просмотрщика. Пока — «Скрывать просмотр историй» |
 | исключения по чатам | Desktop: per-chat; у Phantom — «не скрываться в этом чате» | ✅ `ghostExceptions`, профиль | — |
 | `useGlobalGhostMode` / `ghostAccounts` | отдельные настройки призрака для каждого аккаунта | ❌ настройки Phantom общие на устройство | ⛔ пока: потребует переноса `PhantomSettings` на per-account хранилище |
 | `*Locked` флаги | блокировка отдельных пунктов при переключении | ❌ | ⛔ не нужно: у Phantom мастер-переключатель меняет все пункты разом |
@@ -34,7 +34,7 @@
 | `saveDeletedMessages` | удалённые сообщения остаются в ленте с пометкой | ✅ `PhantomDeletedMessageAttribute`, `phantomKeepDeletedMessages`, 🗑 у времени | — |
 | `saveMessagesHistory` | хранит прежние версии отредактированных сообщений; история из меню сообщения | ✅ `PhantomEditHistoryMessageAttribute`, пункт «История правок» в контекстном меню | — |
 | `saveForBots` | сохранять ли удалённое в чатах с ботами | ✅ этот порт | `saveDeletedInBotChats`, по умолчанию вкл (как Android и прежнее поведение Phantom) |
-| `deletedMark` / `editedMark` | своя пометка удалённых/изменённых сообщений | ✅ этот порт (удалённые) | `PhantomSettings.deletedMark`; пометка правок — нет |
+| `deletedMark` / `editedMark` | своя пометка удалённых/изменённых сообщений | ✅ этот порт | `PhantomSettings.deletedMark`, `editedMark` (пусто — стандартное слово) |
 | `semiTransparentDeletedMessages` | удалённые сообщения полупрозрачные | ❌ | потом (`ChatMessageItemView`, нужен визуальный прогон) |
 | список удалённых в чате | Desktop: «удалённые сообщения» из профиля чата | ✅ этот порт | профиль → «Удалённые сообщения (N)» |
 | `saveMedia*` (Android) | скачивает медиа, чтобы удалённое сообщение сохранило файл | 🟡 медиа остаётся, только если уже загружено | потом |
@@ -79,12 +79,12 @@
 | `hideNotificationBadge` / `hideNotificationCounters` | ❌ | не сделано: счётчик ставит и расширение уведомлений, которое не видит `UserDefaults.standard` приложения; нужен перенос настроек в app group. Пока — системные настройки уведомлений → «Наклейки» |
 | `showGiftButtonInMessageField` | ✅ `hideGiftButton` | — |
 | `localPremium` | ❌ | ⛔ не переносим: подделка платного статуса на клиенте |
-| `hideSimilarChannels` / `collapseSimilarChannels` | ❌ | потом |
+| `hideSimilarChannels` / `collapseSimilarChannels` | ✅ этот порт (скрытие) | «Скрыть похожие каналы»: рекомендации в ленте канала не загружаются; вкладка в профиле канала остаётся |
 | `disableCustomBackgrounds`, `messageBubbleRadius`, `removeMessageTail`, `avatarCorners`, `wideMultiplier`, `monoFont`, `materialSwitches` | ❌ | ⛔ Desktop-специфичная вёрстка; часть есть в стоковых настройках оформления iOS |
 | `hidePremiumStatuses` | ❌ | потом |
 | `showOnlyAddedEmojisAndStickers`, `unlimitedRecentStickers` | ❌ | потом |
-| `disableOpenLinkWarning` | ❌ | потом |
-| `disableGreetingSticker` | ❌ | потом |
+| `disableOpenLinkWarning` | ⛔ | не переносим: предупреждение защищает от фишинга и ссылок с логином в адресе |
+| `disableGreetingSticker` | ✅ этот порт | «Без стикера-приветствия» в пустых личных чатах (приветствие Business остаётся) |
 | `hideAllChatsFolder` | ❌ | потом |
 | `spoofWebviewAsAndroid`, `increaseWebview*` | ❌ | ⛔ Desktop-специфично |
 | `translationProvider` | 🟡 стоковый переводчик | ⛔ внешние API |
