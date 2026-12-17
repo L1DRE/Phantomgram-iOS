@@ -440,6 +440,11 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
             }
             self.mainWindow.present(OverlayStatusController(theme: defaultDarkPresentationTheme, type: .genericSuccess(text, false)), on: .root)
         }
+        // Phantom: streamer mode keeps the app out of screen captures; it follows the setting.
+        phantomApplyStreamerMode(window: window)
+        let _ = NotificationCenter.default.addObserver(forName: PhantomSettings.didChangeNotification, object: nil, queue: .main, using: { [weak window] _ in
+            phantomApplyStreamerMode(window: window)
+        })
         if let traitCollection = window.rootViewController?.traitCollection {
             if #available(iOS 13.0, *) {
                 switch traitCollection.userInterfaceStyle {
@@ -3516,6 +3521,24 @@ final class UpdateSettings: Codable, Equatable {
     static func ==(lhs: UpdateSettings, rhs: UpdateSettings) -> Bool {
         return lhs.url == rhs.url
     }
+}
+
+/// Phantom: whether the window is currently left out of screen captures.
+private var phantomStreamerModeApplied = false
+
+/// Marks the window's layer as secure content, as protected media are: screenshots, recordings,
+/// mirroring and broadcasts render it black while the device shows it as usual. Windows of their
+/// own (the keyboard, system alerts) are not covered.
+private func phantomApplyStreamerMode(window: UIWindow?) {
+    guard let window else {
+        return
+    }
+    let value = PhantomSettings.streamerMode
+    if value == phantomStreamerModeApplied {
+        return
+    }
+    phantomStreamerModeApplied = value
+    setLayerDisableScreenshots(window.layer, value)
 }
 
 /// Phantom: the logo over the app while it is not active, so the app switcher shows no chats.

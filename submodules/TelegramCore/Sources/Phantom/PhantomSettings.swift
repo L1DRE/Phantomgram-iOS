@@ -46,6 +46,7 @@ public enum PhantomSettings {
         static let silentSendMode = "phantom.silentSendMode"
         static let saveDeletedInBotChats = "phantom.saveDeletedInBotChats"
         static let deletedMark = "phantom.deletedMark"
+        static let streamerMode = "phantom.streamerMode"
     }
 
     private static func bool(_ key: String, default defaultValue: Bool) -> Bool {
@@ -206,6 +207,13 @@ public enum PhantomSettings {
         set { set(newValue, Key.noVoiceAutoplay) }
     }
 
+    /// Leave the app out of screenshots, screen recordings, mirroring and broadcasts: they show it
+    /// black, while the screen itself shows it as usual.
+    public static var streamerMode: Bool {
+        get { return bool(Key.streamerMode, default: false) }
+        set { set(newValue, Key.streamerMode) }
+    }
+
     /// Cover the app with the Phantomgram logo in the app switcher.
     public static var appSwitcherCover: Bool {
         get { return bool(Key.appSwitcherCover, default: false) }
@@ -330,7 +338,7 @@ public enum PhantomSettings {
         Key.stripLinkTracking, Key.disableLinkPreviews, Key.hideContactsTab, Key.hideGiftButton,
         Key.confirmCalls, Key.shakeTogglesGhost, Key.bypassCopyProtection, Key.previewVoiceMessages,
         Key.noVoiceAutoplay, Key.appSwitcherCover, Key.sendOfflineAfterOnline, Key.scheduledSendInGhost,
-        Key.saveDeletedInBotChats
+        Key.saveDeletedInBotChats, Key.streamerMode
     ]
 
     /// The switches and the ghost exceptions as JSON, to carry over to another install.

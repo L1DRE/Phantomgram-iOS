@@ -43,6 +43,7 @@ private enum PhantomToggle: Int32 {
     case offlineAfterSending
     case scheduledSending
     case saveInBotChats
+    case streamerMode
 
     var value: Bool {
         switch self {
@@ -77,6 +78,7 @@ private enum PhantomToggle: Int32 {
         case .offlineAfterSending: return PhantomSettings.sendOfflineAfterOnline
         case .scheduledSending: return PhantomSettings.scheduledSendInGhost
         case .saveInBotChats: return PhantomSettings.saveDeletedInBotChats
+        case .streamerMode: return PhantomSettings.streamerMode
         }
     }
 
@@ -113,6 +115,7 @@ private enum PhantomToggle: Int32 {
         case .offlineAfterSending: PhantomSettings.sendOfflineAfterOnline = value
         case .scheduledSending: PhantomSettings.scheduledSendInGhost = value
         case .saveInBotChats: PhantomSettings.saveDeletedInBotChats = value
+        case .streamerMode: PhantomSettings.streamerMode = value
         }
     }
 }
@@ -184,6 +187,7 @@ private let phantomToggleIcons: [PhantomToggle: UIImage] = {
     icons[.offlineAfterSending] = phantomIcon("LastSeen", phantomIconPink)
     icons[.scheduledSending] = phantomIcon("Away", phantomIconPink)
     icons[.saveInBotChats] = phantomIcon("Bot", phantomIconViolet)
+    icons[.streamerMode] = phantomIcon("Video", phantomIconGraphite)
     return icons
 }()
 
@@ -292,7 +296,7 @@ private struct PhantomStrings {
     var importFailed: String { return t("В буфере обмена нет настроек Phantomgram.", "The clipboard holds no Phantomgram settings.") }
     var tabsFooterAddition: String { return t(" Скрытие вкладки «Контакты» применяется после перезапуска.", " Hiding the Contacts tab applies after a restart.") }
     var appearanceHeader: String { return t("ОФОРМЛЕНИЕ", "APPEARANCE") }
-    var appearanceFooter: String { return t("Компактное меню убирает из настроек Premium, звёзды, TON, Business и подарки.", "The compact menu removes Premium, Stars, TON, Business and gifts from Settings.") }
+    var appearanceFooter: String { return t("Компактное меню убирает из настроек Premium, звёзды, TON, Business и подарки. В режиме стримера скриншоты, запись и трансляция экрана показывают приложение чёрным, а на самом экране всё видно как обычно; клавиатура и системные окна не скрываются.", "The compact menu removes Premium, Stars, TON, Business and gifts from Settings. In Streamer Mode screenshots, screen recordings and broadcasts show the app black, while the screen itself shows it as usual; the keyboard and system windows are not hidden.") }
     var ghostHeader: String { return t("РЕЖИМ ПРИЗРАКА", "GHOST MODE") }
     var ghostFooter: String { return t("Другие не увидят, что вы в сети, печатаете, прочитали сообщения, посмотрели истории или прослушали голосовые.", "Others won't see that you are online, typing, or have read their messages, watched their stories or played their voice messages.") }
     var detailsFooter: String { return t("Прочитанное остаётся прочитанным только на этом устройстве. «Прочитать при отправке»: когда вы пишете в чат, он отмечается прочитанным, как в обычном Telegram.", "What you read stays read only on this device. Mark Read When Sending: writing in a chat marks it as read, as the official app would.") }
@@ -334,6 +338,7 @@ private struct PhantomStrings {
         case .offlineAfterSending: return t("Оффлайн после отправки", "Offline After Sending")
         case .scheduledSending: return t("Отправлять отложенными", "Send as Scheduled")
         case .saveInBotChats: return t("Удалённые в чатах с ботами", "Deleted in Bot Chats")
+        case .streamerMode: return t("Режим стримера", "Streamer Mode")
         }
     }
 
@@ -513,6 +518,7 @@ private func phantomSettingsEntries(strings: PhantomStrings, state: PhantomSetti
     toggle(.appearance, .hidePhone)
     toggle(.appearance, .compactMenu)
     toggle(.appearance, .appSwitcherCover)
+    toggle(.appearance, .streamerMode)
     action(.appearance, strings.themeTitle, .applyTheme)
     footer(.appearance, strings.appearanceFooter)
 
