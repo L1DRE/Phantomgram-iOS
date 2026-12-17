@@ -153,7 +153,7 @@ private struct PhantomFiltersStrings {
     var filtersHeader: String { return t("РЕГУЛЯРНЫЕ ВЫРАЖЕНИЯ", "REGULAR EXPRESSIONS") }
     var chatFiltersHeader: String { return t("ФИЛЬТРЫ ЭТОГО ЧАТА", "FILTERS OF THIS CHAT") }
     var addTitle: String { return t("Добавить фильтр", "Add a Filter") }
-    var filtersFooter: String { return t("Входящие сообщения, текст которых совпадает с выражением, не показываются в чатах. Ничего не удаляется: выключите фильтр, и сообщения вернутся при следующем открытии чата.", "Incoming messages whose text matches an expression are not shown in chats. Nothing is deleted: turn a filter off and the messages come back when the chat is opened again.") }
+    var filtersFooter: String { return t("Входящие сообщения, текст которых совпадает с выражением, не показываются в чатах. Ничего не удаляется: выключите фильтр, и сообщения вернутся.", "Incoming messages whose text matches an expression are not shown in chats. Nothing is deleted: turn a filter off and the messages come back.") }
     var chatFiltersFooter: String { return t("Эти фильтры действуют только в этом чате и работают, пока включён общий переключатель фильтров в настройках Phantomgram.", "These filters apply only in this chat, while the Filters switch in the Phantomgram settings is on.") }
     var bannedHeader: String { return t("ТЕНЕВОЙ БАН", "SHADOW BAN") }
     var bannedFooter: String { return t("Сообщения этих людей скрыты во всех чатах на этом устройстве. Добавить человека — в его профиле.", "Messages from these people are hidden in every chat on this device. Add someone from their profile.") }
