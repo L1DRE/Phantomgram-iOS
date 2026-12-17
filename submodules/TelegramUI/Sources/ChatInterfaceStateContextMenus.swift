@@ -31,6 +31,7 @@ import Pasteboard
 import BrowserUI
 import ChatRichTextEditorComposer
 import SettingsUI
+import PromptUI
 import TextNodeWithEntities
 import ChatControllerInteraction
 import ChatMessageItemCommon
@@ -1347,6 +1348,26 @@ func contextMenuForChatPresentationInterfaceState(chatPresentationInterfaceState
             }
         }
         
+        // Phantom: hide messages like this one in this chat, with a filter that starts from its text.
+        if PhantomFilters.filtersEnabled, message.flags.contains(.Incoming), !message.text.isEmpty, message.id.namespace == Namespaces.Message.Cloud {
+            let isRussian = chatPresentationInterfaceState.strings.primaryComponent.languageCode.hasPrefix("ru")
+            let filterTitle = isRussian ? "Скрывать похожие" : "Hide Similar"
+            let peerId = message.id.peerId
+            let initialPattern = NSRegularExpression.escapedPattern(for: String(message.text.prefix(64)))
+            actions.append(.action(ContextMenuActionItem(text: filterTitle, icon: { theme in
+                return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/TagFilter"), color: theme.actionSheet.primaryTextColor)
+            }, action: { c, _ in
+                c?.dismiss(completion: {
+                    controllerInteraction.presentController(promptController(context: context, text: isRussian ? "Регулярное выражение для этого чата" : "Regular expression for this chat", value: initialPattern, characterLimit: 1000, apply: { value in
+                        guard let value = value?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty, (try? NSRegularExpression(pattern: value, options: [])) != nil else {
+                            return
+                        }
+                        PhantomFilters.addFilter(PhantomMessageFilter(pattern: value, peerId: peerId.toInt64()))
+                    }), nil)
+                })
+            })))
+        }
+
         // Phantom: earlier versions of an edited message, saved on this device.
         let phantomEditHistory = message.phantomEditHistory
         if !phantomEditHistory.isEmpty {

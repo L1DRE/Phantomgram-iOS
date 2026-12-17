@@ -123,6 +123,7 @@ private enum PhantomAction: Equatable {
     case importSettings
     case openChannel
     case chooseSilentMode
+    case openFilters
 }
 
 /// The mod's Telegram channel: news, builds and support.
@@ -200,6 +201,9 @@ private final class PhantomSettingsControllerArguments {
 private struct PhantomSettingsState: Equatable {
     var values: [Int32: Bool]
     var silentSendMode: Int = PhantomSettings.silentSendMode.rawValue
+    var filtersEnabled: Bool = PhantomFilters.filtersEnabled
+    var filterCount: Int = PhantomFilters.filters.count
+    var bannedCount: Int = PhantomFilters.shadowBanned.count
 
     static func current() -> PhantomSettingsState {
         var values: [Int32: Bool] = [:]
@@ -253,6 +257,17 @@ private struct PhantomStrings {
         case let .available(build, _): return t("сборка \(build)", "build \(build)")
         case .failed: return t("не удалось проверить", "check failed")
         }
+    }
+    var filtersTitle: String { return t("Фильтры и теневой бан", "Filters and Shadow Ban") }
+    func filtersLabel(enabled: Bool, count: Int, banned: Int) -> String {
+        var parts: [String] = []
+        if count != 0 {
+            parts.append(enabled ? t("фильтров: \(count)", "\(count) filters") : t("выкл", "off"))
+        }
+        if banned != 0 {
+            parts.append(t("бан: \(banned)", "\(banned) banned"))
+        }
+        return parts.joined(separator: " · ")
     }
     var journalTitle: String { return t("Журнал удалённых", "Deleted Messages Journal") }
     var themeTitle: String { return t("Применить тему Phantom", "Apply the Phantom Theme") }
@@ -460,6 +475,7 @@ private func phantomSettingsEntries(strings: PhantomStrings, state: PhantomSetti
     toggle(.history, .keepPhotos)
     toggle(.history, .bypassCopyProtection)
     info(.history, strings.journalTitle, "", action: .openJournal)
+    info(.history, strings.filtersTitle, strings.filtersLabel(enabled: state.filtersEnabled, count: state.filterCount, banned: state.bannedCount), action: .openFilters)
     footer(.history, strings.historyFooter)
 
     header(.sending, strings.sendingHeader)
@@ -554,6 +570,8 @@ public func phantomSettingsController(context: AccountContext) -> ViewController
             })
         case .openJournal:
             pushControllerImpl?(phantomDeletedLogController(context: context))
+        case .openFilters:
+            pushControllerImpl?(phantomFiltersController(context: context, peerId: nil))
         case .exportSettings:
             UIPasteboard.general.string = PhantomSettings.exportedSettings()
             presentAlertImpl?(strings.exportDone)
@@ -567,6 +585,11 @@ public func phantomSettingsController(context: AccountContext) -> ViewController
                 presentAlertImpl?(strings.importFailed)
             }
         }
+    })
+
+    // Screens pushed from here (filters, profile switches) change settings too.
+    let settingsObserver = NotificationCenter.default.addObserver(forName: PhantomSettings.didChangeNotification, object: nil, queue: .main, using: { _ in
+        statePromise.set(PhantomSettingsState.current())
     })
 
     let signal = combineLatest(queue: .mainQueue(),
@@ -584,6 +607,9 @@ public func phantomSettingsController(context: AccountContext) -> ViewController
         let listState = ItemListNodeState(presentationData: ItemListPresentationData(presentationData), entries: phantomSettingsEntries(strings: strings, state: state, updateState: updateState), style: .blocks, animateChanges: true)
 
         return (controllerState, (listState, arguments))
+    }
+    |> afterDisposed {
+        NotificationCenter.default.removeObserver(settingsObserver)
     }
 
     let controller = ItemListController(context: context, state: signal)

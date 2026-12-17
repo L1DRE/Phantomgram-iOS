@@ -17,6 +17,7 @@ import AvatarNode
 import PeerNameColorItem
 import BoostLevelIconComponent
 import PromptUI
+import SettingsUI
 
 private let enabledPublicBioEntities: EnabledEntityTypes = [.allUrl, .mention, .hashtag]
 private let enabledPrivateBioEntities: EnabledEntityTypes = [.internalUrl, .mention, .hashtag]
@@ -946,6 +947,26 @@ func infoItems(
         items[.peerInfo]!.append(PeerInfoScreenSwitchItem(id: 90002, text: isRussian ? "Не скрываться в этом чате" : "No Ghost Mode in This Chat", value: PhantomSettings.isGhostException(rawPeerId), toggled: { value in
             PhantomSettings.setGhostException(rawPeerId, value)
         }))
+    }
+
+    // Phantom: hide this person's messages everywhere, and filters that apply only in this chat.
+    if let peer = data.peer, peer.id != context.account.peerId {
+        let isRussian = presentationData.strings.primaryComponent.languageCode.hasPrefix("ru")
+        let rawPeerId = peer.id.toInt64()
+        if case .user = peer {
+            items[.peerInfo]!.append(PeerInfoScreenSwitchItem(id: 90004, text: isRussian ? "Теневой бан" : "Shadow Ban", value: PhantomFilters.isShadowBanned(rawPeerId), toggled: { value in
+                PhantomFilters.setShadowBanned(rawPeerId, value)
+            }))
+        }
+        if PhantomFilters.filtersEnabled {
+            let count = PhantomFilters.filtersForPeer(rawPeerId).count
+            items[.peerInfo]!.append(PeerInfoScreenDisclosureItem(id: 90005, label: count == 0 ? .none : .text("\(count)"), text: isRussian ? "Фильтры чата" : "Chat Filters", action: { [weak interaction] in
+                guard let controller = interaction?.getController(), let navigationController = controller.navigationController as? NavigationController else {
+                    return
+                }
+                navigationController.pushViewController(phantomFiltersController(context: context, peerId: peer.id))
+            }))
+        }
     }
 
     var result: [(AnyHashable, [PeerInfoScreenItem])] = []

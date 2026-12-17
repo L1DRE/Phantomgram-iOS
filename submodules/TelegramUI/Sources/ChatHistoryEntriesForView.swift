@@ -153,6 +153,10 @@ func chatHistoryEntriesForView(
         if pendingRemovedMessages.contains(message.id) {
             continue
         }
+        // Phantom: regex filters and shadow-banned senders hide messages on this device only.
+        if PhantomFilters.shouldHide(message) {
+            continue
+        }
         
         if case let .replyThread(replyThreadMessage) = location, replyThreadMessage.isForumPost {
             for media in message.media {

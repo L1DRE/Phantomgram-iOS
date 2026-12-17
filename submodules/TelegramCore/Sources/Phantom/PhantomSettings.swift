@@ -325,6 +325,9 @@ public enum PhantomSettings {
         if let notes = defaults.dictionary(forKey: Key.peerNotes) as? [String: String], !notes.isEmpty {
             values[Key.peerNotes] = notes
         }
+        for (key, value) in PhantomFilters.exportedValues() {
+            values[key] = value
+        }
         values["phantom.export"] = 1
         guard let data = try? JSONSerialization.data(withJSONObject: values, options: [.sortedKeys]), let string = String(data: data, encoding: .utf8) else {
             return "{}"
@@ -352,6 +355,7 @@ public enum PhantomSettings {
         if let notes = values[Key.peerNotes] as? [String: String] {
             defaults.set(notes, forKey: Key.peerNotes)
         }
+        PhantomFilters.importValues(values)
         NotificationCenter.default.post(name: PhantomSettings.didChangeNotification, object: nil)
         return true
     }
