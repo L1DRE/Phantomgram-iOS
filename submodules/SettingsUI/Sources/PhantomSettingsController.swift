@@ -44,6 +44,8 @@ private enum PhantomToggle: Int32 {
     case scheduledSending
     case saveInBotChats
     case streamerMode
+    case hideSimilarChannels
+    case hideGreetingSticker
 
     var value: Bool {
         switch self {
@@ -79,6 +81,8 @@ private enum PhantomToggle: Int32 {
         case .scheduledSending: return PhantomSettings.scheduledSendInGhost
         case .saveInBotChats: return PhantomSettings.saveDeletedInBotChats
         case .streamerMode: return PhantomSettings.streamerMode
+        case .hideSimilarChannels: return PhantomSettings.hideSimilarChannels
+        case .hideGreetingSticker: return PhantomSettings.hideGreetingSticker
         }
     }
 
@@ -116,6 +120,8 @@ private enum PhantomToggle: Int32 {
         case .scheduledSending: PhantomSettings.scheduledSendInGhost = value
         case .saveInBotChats: PhantomSettings.saveDeletedInBotChats = value
         case .streamerMode: PhantomSettings.streamerMode = value
+        case .hideSimilarChannels: PhantomSettings.hideSimilarChannels = value
+        case .hideGreetingSticker: PhantomSettings.hideGreetingSticker = value
         }
     }
 }
@@ -132,6 +138,7 @@ private enum PhantomAction: Equatable {
     case chooseSilentMode
     case openFilters
     case editDeletedMark
+    case editEditedMark
 }
 
 /// The mod's Telegram channel: news, builds and support.
@@ -188,6 +195,8 @@ private let phantomToggleIcons: [PhantomToggle: UIImage] = {
     icons[.scheduledSending] = phantomIcon("Away", phantomIconPink)
     icons[.saveInBotChats] = phantomIcon("Bot", phantomIconViolet)
     icons[.streamerMode] = phantomIcon("Video", phantomIconGraphite)
+    icons[.hideSimilarChannels] = phantomIcon("Channel", phantomIconIndigo)
+    icons[.hideGreetingSticker] = phantomIcon("Emoji", phantomIconIndigo)
     return icons
 }()
 
@@ -212,6 +221,7 @@ private struct PhantomSettingsState: Equatable {
     var values: [Int32: Bool]
     var silentSendMode: Int = PhantomSettings.silentSendMode.rawValue
     var deletedMark: String = PhantomSettings.deletedMark
+    var editedMark: String? = PhantomSettings.editedMark
     var filtersEnabled: Bool = PhantomFilters.filtersEnabled
     var filterCount: Int = PhantomFilters.filters.count
     var bannedCount: Int = PhantomFilters.shadowBanned.count
@@ -269,6 +279,9 @@ private struct PhantomStrings {
         case .failed: return t("не удалось проверить", "check failed")
         }
     }
+    var editedMarkTitle: String { return t("Пометка изменённых", "Edited Mark") }
+    var editedMarkDefault: String { return t("как в Telegram", "Telegram's own") }
+    var editedMarkPrompt: String { return t("Слово перед временем изменённого сообщения. Оставьте пустым, чтобы вернуть стандартное.", "Shown before the time of an edited message. Leave empty for the standard word.") }
     var deletedMarkTitle: String { return t("Пометка удалённых", "Deleted Mark") }
     var deletedMarkPrompt: String { return t("Знак перед временем удалённого сообщения. Оставьте пустым, чтобы не помечать.", "Shown before the time of a deleted message. Leave empty for no mark.") }
     var filtersTitle: String { return t("Фильтры и теневой бан", "Filters and Shadow Ban") }
@@ -339,6 +352,8 @@ private struct PhantomStrings {
         case .scheduledSending: return t("Отправлять отложенными", "Send as Scheduled")
         case .saveInBotChats: return t("Удалённые в чатах с ботами", "Deleted in Bot Chats")
         case .streamerMode: return t("Режим стримера", "Streamer Mode")
+        case .hideSimilarChannels: return t("Скрыть похожие каналы", "Hide Similar Channels")
+        case .hideGreetingSticker: return t("Без стикера-приветствия", "No Greeting Sticker")
         }
     }
 
@@ -488,6 +503,7 @@ private func phantomSettingsEntries(strings: PhantomStrings, state: PhantomSetti
     toggle(.history, .saveDeleted)
     toggle(.history, .saveInBotChats)
     info(.history, strings.deletedMarkTitle, state.deletedMark, action: .editDeletedMark)
+    info(.history, strings.editedMarkTitle, state.editedMark ?? strings.editedMarkDefault, action: .editEditedMark)
     toggle(.history, .saveEdits)
     toggle(.history, .keepPhotos)
     toggle(.history, .bypassCopyProtection)
@@ -511,6 +527,8 @@ private func phantomSettingsEntries(strings: PhantomStrings, state: PhantomSetti
     toggle(.interface, .hideGift)
     toggle(.interface, .hideContacts)
     toggle(.interface, .noVoiceAutoplay)
+    toggle(.interface, .hideSimilarChannels)
+    toggle(.interface, .hideGreetingSticker)
     footer(.interface, strings.interfaceFooter + strings.tabsFooterAddition)
 
     header(.appearance, strings.appearanceHeader)
@@ -593,6 +611,13 @@ public func phantomSettingsController(context: AccountContext) -> ViewController
             presentControllerImpl?(promptController(context: context, text: strings.deletedMarkPrompt, value: PhantomSettings.deletedMark, characterLimit: 16, apply: { value in
                 if let value {
                     PhantomSettings.deletedMark = value.trimmingCharacters(in: .whitespacesAndNewlines)
+                    statePromise.set(PhantomSettingsState.current())
+                }
+            }))
+        case .editEditedMark:
+            presentControllerImpl?(promptController(context: context, text: strings.editedMarkPrompt, value: PhantomSettings.editedMark, characterLimit: 16, apply: { value in
+                if let value {
+                    PhantomSettings.editedMark = value
                     statePromise.set(PhantomSettingsState.current())
                 }
             }))

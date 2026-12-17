@@ -47,6 +47,9 @@ public enum PhantomSettings {
         static let saveDeletedInBotChats = "phantom.saveDeletedInBotChats"
         static let deletedMark = "phantom.deletedMark"
         static let streamerMode = "phantom.streamerMode"
+        static let editedMark = "phantom.editedMark"
+        static let hideSimilarChannels = "phantom.hideSimilarChannels"
+        static let hideGreetingSticker = "phantom.hideGreetingSticker"
     }
 
     private static func bool(_ key: String, default defaultValue: Bool) -> Bool {
@@ -111,6 +114,21 @@ public enum PhantomSettings {
         get { return UserDefaults.standard.string(forKey: Key.deletedMark) ?? defaultDeletedMark }
         set {
             UserDefaults.standard.set(String(newValue.prefix(16)), forKey: Key.deletedMark)
+            NotificationCenter.default.post(name: PhantomSettings.didChangeNotification, object: nil)
+        }
+    }
+
+    /// Replaces the "edited" label of edited messages; nil keeps the app's own word.
+    public static var editedMark: String? {
+        get {
+            guard let value = UserDefaults.standard.string(forKey: Key.editedMark), !value.isEmpty else {
+                return nil
+            }
+            return value
+        }
+        set {
+            let value = newValue.map { String($0.trimmingCharacters(in: .whitespacesAndNewlines).prefix(16)) } ?? ""
+            UserDefaults.standard.set(value, forKey: Key.editedMark)
             NotificationCenter.default.post(name: PhantomSettings.didChangeNotification, object: nil)
         }
     }
@@ -212,6 +230,18 @@ public enum PhantomSettings {
     public static var streamerMode: Bool {
         get { return bool(Key.streamerMode, default: false) }
         set { set(newValue, Key.streamerMode) }
+    }
+
+    /// No "similar channels" row under the first post of a channel.
+    public static var hideSimilarChannels: Bool {
+        get { return bool(Key.hideSimilarChannels, default: false) }
+        set { set(newValue, Key.hideSimilarChannels) }
+    }
+
+    /// An empty private chat shows the plain empty state instead of a greeting sticker to send.
+    public static var hideGreetingSticker: Bool {
+        get { return bool(Key.hideGreetingSticker, default: false) }
+        set { set(newValue, Key.hideGreetingSticker) }
     }
 
     /// Cover the app with the Phantomgram logo in the app switcher.
@@ -338,7 +368,7 @@ public enum PhantomSettings {
         Key.stripLinkTracking, Key.disableLinkPreviews, Key.hideContactsTab, Key.hideGiftButton,
         Key.confirmCalls, Key.shakeTogglesGhost, Key.bypassCopyProtection, Key.previewVoiceMessages,
         Key.noVoiceAutoplay, Key.appSwitcherCover, Key.sendOfflineAfterOnline, Key.scheduledSendInGhost,
-        Key.saveDeletedInBotChats, Key.streamerMode
+        Key.saveDeletedInBotChats, Key.streamerMode, Key.hideSimilarChannels, Key.hideGreetingSticker
     ]
 
     /// The switches and the ghost exceptions as JSON, to carry over to another install.
@@ -351,6 +381,7 @@ public enum PhantomSettings {
         values[Key.ghostExceptions] = ghostExceptions.sorted()
         values[Key.silentSendMode] = silentSendMode.rawValue
         values[Key.deletedMark] = deletedMark
+        values[Key.editedMark] = editedMark ?? ""
         if let notes = defaults.dictionary(forKey: Key.peerNotes) as? [String: String], !notes.isEmpty {
             values[Key.peerNotes] = notes
         }
@@ -374,6 +405,9 @@ public enum PhantomSettings {
             if let value = values[key] as? Bool {
                 defaults.set(value, forKey: key)
             }
+        }
+        if let mark = values[Key.editedMark] as? String {
+            defaults.set(String(mark.prefix(16)), forKey: Key.editedMark)
         }
         if let mark = values[Key.deletedMark] as? String {
             defaults.set(String(mark.prefix(16)), forKey: Key.deletedMark)
