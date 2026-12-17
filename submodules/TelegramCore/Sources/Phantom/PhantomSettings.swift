@@ -41,6 +41,9 @@ public enum PhantomSettings {
         static let noVoiceAutoplay = "phantom.noVoiceAutoplay"
         static let appSwitcherCover = "phantom.appSwitcherCover"
         static let peerNotes = "phantom.peerNotes"
+        static let sendOfflineAfterOnline = "phantom.sendOfflineAfterOnline"
+        static let scheduledSendInGhost = "phantom.scheduledSendInGhost"
+        static let silentSendMode = "phantom.silentSendMode"
     }
 
     private static func bool(_ key: String, default defaultValue: Bool) -> Bool {
@@ -190,6 +193,41 @@ public enum PhantomSettings {
         set { set(newValue, Key.appSwitcherCover) }
     }
 
+    /// Right after something the server counts as being online (sending a message), report the
+    /// account as offline again, so the "online" it shows lasts only a moment.
+    public static var sendOfflineAfterOnline: Bool {
+        get { return bool(Key.sendOfflineAfterOnline, default: false) }
+        set { set(newValue, Key.sendOfflineAfterOnline) }
+    }
+
+    /// While the online status is hidden, send messages as scheduled a few seconds ahead: the
+    /// server posts them itself, so sending does not show the account as online.
+    public static var scheduledSendInGhost: Bool {
+        get { return bool(Key.scheduledSendInGhost, default: false) }
+        set { set(newValue, Key.scheduledSendInGhost) }
+    }
+
+    /// When messages go out without a notification sound.
+    public enum SilentSendMode: Int {
+        case never = 0
+        /// Only while the online status is hidden.
+        case inGhostMode = 1
+        case always = 2
+    }
+
+    public static var silentSendMode: SilentSendMode {
+        get { return SilentSendMode(rawValue: UserDefaults.standard.integer(forKey: Key.silentSendMode)) ?? .never }
+        set {
+            UserDefaults.standard.set(newValue.rawValue, forKey: Key.silentSendMode)
+            NotificationCenter.default.post(name: PhantomSettings.didChangeNotification, object: nil)
+        }
+    }
+
+    /// Whether the account is hiding its online status now; the ghost sending options apply only then.
+    public static var isHidingOnline: Bool {
+        return !sendOnlinePackets
+    }
+
     /// Notes the user keeps about chats, by raw peer id. Stored only on this device.
     public static func note(for peerId: Int64) -> String? {
         let notes = UserDefaults.standard.dictionary(forKey: Key.peerNotes) as? [String: String]
@@ -272,7 +310,7 @@ public enum PhantomSettings {
         Key.showPeerId, Key.hideStories, Key.hidePhoneNumber, Key.compactSettingsMenu, Key.confirmStickers, Key.confirmGifs,
         Key.stripLinkTracking, Key.disableLinkPreviews, Key.hideContactsTab, Key.hideGiftButton,
         Key.confirmCalls, Key.shakeTogglesGhost, Key.bypassCopyProtection, Key.previewVoiceMessages,
-        Key.noVoiceAutoplay, Key.appSwitcherCover
+        Key.noVoiceAutoplay, Key.appSwitcherCover, Key.sendOfflineAfterOnline, Key.scheduledSendInGhost
     ]
 
     /// The switches and the ghost exceptions as JSON, to carry over to another install.
@@ -283,6 +321,7 @@ public enum PhantomSettings {
             values[key] = defaults.bool(forKey: key)
         }
         values[Key.ghostExceptions] = ghostExceptions.sorted()
+        values[Key.silentSendMode] = silentSendMode.rawValue
         if let notes = defaults.dictionary(forKey: Key.peerNotes) as? [String: String], !notes.isEmpty {
             values[Key.peerNotes] = notes
         }
@@ -304,6 +343,9 @@ public enum PhantomSettings {
                 defaults.set(value, forKey: key)
             }
         }
+        if let mode = values[Key.silentSendMode] as? Int, SilentSendMode(rawValue: mode) != nil {
+            defaults.set(mode, forKey: Key.silentSendMode)
+        }
         if let exceptions = values[Key.ghostExceptions] as? [NSNumber] {
             defaults.set(exceptions, forKey: Key.ghostExceptions)
         }
@@ -323,6 +365,8 @@ public enum PhantomSettings {
             for key in ghostKeys {
                 UserDefaults.standard.set(!newValue, forKey: key)
             }
+            // Going offline also covers the online that sending shows.
+            UserDefaults.standard.set(newValue, forKey: Key.sendOfflineAfterOnline)
             NotificationCenter.default.post(name: PhantomSettings.didChangeNotification, object: nil)
         }
     }

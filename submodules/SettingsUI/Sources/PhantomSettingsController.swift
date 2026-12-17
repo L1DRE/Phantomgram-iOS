@@ -39,6 +39,8 @@ private enum PhantomToggle: Int32 {
     case previewVoice
     case noVoiceAutoplay
     case appSwitcherCover
+    case offlineAfterSending
+    case scheduledSending
 
     var value: Bool {
         switch self {
@@ -70,6 +72,8 @@ private enum PhantomToggle: Int32 {
         case .previewVoice: return PhantomSettings.previewVoiceMessages
         case .noVoiceAutoplay: return PhantomSettings.noVoiceAutoplay
         case .appSwitcherCover: return PhantomSettings.appSwitcherCover
+        case .offlineAfterSending: return PhantomSettings.sendOfflineAfterOnline
+        case .scheduledSending: return PhantomSettings.scheduledSendInGhost
         }
     }
 
@@ -103,6 +107,8 @@ private enum PhantomToggle: Int32 {
         case .previewVoice: PhantomSettings.previewVoiceMessages = value
         case .noVoiceAutoplay: PhantomSettings.noVoiceAutoplay = value
         case .appSwitcherCover: PhantomSettings.appSwitcherCover = value
+        case .offlineAfterSending: PhantomSettings.sendOfflineAfterOnline = value
+        case .scheduledSending: PhantomSettings.scheduledSendInGhost = value
         }
     }
 }
@@ -116,6 +122,7 @@ private enum PhantomAction: Equatable {
     case exportSettings
     case importSettings
     case openChannel
+    case chooseSilentMode
 }
 
 /// The mod's Telegram channel: news, builds and support.
@@ -168,6 +175,8 @@ private let phantomToggleIcons: [PhantomToggle: UIImage] = {
     icons[.previewVoice] = phantomIcon("Play", phantomIconPink)
     icons[.noVoiceAutoplay] = phantomIcon("Speed", phantomIconIndigo)
     icons[.appSwitcherCover] = phantomIcon("Privacy", phantomIconGraphite)
+    icons[.offlineAfterSending] = phantomIcon("LastSeen", phantomIconPink)
+    icons[.scheduledSending] = phantomIcon("Away", phantomIconPink)
     return icons
 }()
 
@@ -190,6 +199,7 @@ private final class PhantomSettingsControllerArguments {
 
 private struct PhantomSettingsState: Equatable {
     var values: [Int32: Bool]
+    var silentSendMode: Int = PhantomSettings.silentSendMode.rawValue
 
     static func current() -> PhantomSettingsState {
         var values: [Int32: Bool] = [:]
@@ -297,8 +307,27 @@ private struct PhantomStrings {
         case .previewVoice: return t("Прослушать ГС до отправки", "Preview Voice Messages")
         case .noVoiceAutoplay: return t("Не играть следующее ГС", "Don't Autoplay Next Voice")
         case .appSwitcherCover: return t("Скрывать в многозадачности", "Hide in App Switcher")
+        case .offlineAfterSending: return t("Оффлайн после отправки", "Offline After Sending")
+        case .scheduledSending: return t("Отправлять отложенными", "Send as Scheduled")
         }
     }
+
+    var silentTitle: String { return t("Без звука", "Send Silently") }
+    func silentLabel(_ mode: PhantomSettings.SilentSendMode) -> String {
+        switch mode {
+        case .never: return t("никогда", "never")
+        case .inGhostMode: return t("когда скрыт «в сети»", "while hiding online")
+        case .always: return t("всегда", "always")
+        }
+    }
+    func silentOption(_ mode: PhantomSettings.SilentSendMode) -> String {
+        switch mode {
+        case .never: return t("Никогда", "Never")
+        case .inGhostMode: return t("Когда скрыт «в сети»", "While Hiding Online")
+        case .always: return t("Всегда", "Always")
+        }
+    }
+    var ghostSendingFooter: String { return t("Пока скрыт статус «в сети»: «Оффлайн после отправки» сразу возвращает статус «не в сети», который сервер сбрасывает при отправке сообщения. «Отправлять отложенными» отправляет сообщение как отложенное на 12 секунд вперёд: его публикует сервер, и вы не появляетесь в сети; до публикации оно лежит в отложенных.", "While hiding online: Offline After Sending reports you offline again right after the server shows you online for sending a message. Send as Scheduled sends a message scheduled 12 seconds ahead: the server posts it, so you never appear online; until then it waits among scheduled messages.") }
 }
 
 private enum PhantomSettingsSection: Int32 {
@@ -306,6 +335,7 @@ private enum PhantomSettingsSection: Int32 {
     case install
     case ghost
     case details
+    case ghostSending
     case history
     case sending
     case interface
@@ -419,6 +449,11 @@ private func phantomSettingsEntries(strings: PhantomStrings, state: PhantomSetti
     }
     footer(.details, strings.detailsFooter)
 
+    toggle(.ghostSending, .offlineAfterSending)
+    toggle(.ghostSending, .scheduledSending)
+    info(.ghostSending, strings.silentTitle, strings.silentLabel(PhantomSettings.SilentSendMode(rawValue: state.silentSendMode) ?? .never), action: .chooseSilentMode)
+    footer(.ghostSending, strings.ghostSendingFooter)
+
     header(.history, strings.historyHeader)
     toggle(.history, .saveDeleted)
     toggle(.history, .saveEdits)
@@ -477,6 +512,7 @@ public func phantomSettingsController(context: AccountContext) -> ViewController
     var pushControllerImpl: ((ViewController) -> Void)?
     var presentAlertImpl: ((String) -> Void)?
     var openUrlImpl: ((String) -> Void)?
+    var chooseSilentModeImpl: ((PhantomStrings) -> Void)?
 
     let checkUpdate: () -> Void = {
         updateStatePromise.set(.checking)
@@ -521,6 +557,8 @@ public func phantomSettingsController(context: AccountContext) -> ViewController
         case .exportSettings:
             UIPasteboard.general.string = PhantomSettings.exportedSettings()
             presentAlertImpl?(strings.exportDone)
+        case .chooseSilentMode:
+            chooseSilentModeImpl?(strings)
         case .importSettings:
             if let string = UIPasteboard.general.string, PhantomSettings.importSettings(string) {
                 statePromise.set(PhantomSettingsState.current())
@@ -560,6 +598,25 @@ public func phantomSettingsController(context: AccountContext) -> ViewController
     openUrlImpl = { [weak controller] url in
         let presentationData = context.sharedContext.currentPresentationData.with { $0 }
         context.sharedContext.openExternalUrl(context: context, urlContext: .generic, url: url, forceExternal: false, presentationData: presentationData, navigationController: controller?.navigationController as? NavigationController, dismissInput: {})
+    }
+    chooseSilentModeImpl = { [weak controller] strings in
+        let presentationData = context.sharedContext.currentPresentationData.with { $0 }
+        let actionSheet = ActionSheetController(presentationData: presentationData)
+        var items: [ActionSheetItem] = []
+        for mode in [PhantomSettings.SilentSendMode.never, .inGhostMode, .always] {
+            items.append(ActionSheetButtonItem(title: strings.silentOption(mode), color: .accent, action: { [weak actionSheet] in
+                actionSheet?.dismissAnimated()
+                PhantomSettings.silentSendMode = mode
+                statePromise.set(PhantomSettingsState.current())
+            }))
+        }
+        actionSheet.setItemGroups([
+            ActionSheetItemGroup(items: items),
+            ActionSheetItemGroup(items: [ActionSheetButtonItem(title: presentationData.strings.Common_Cancel, color: .accent, font: .bold, action: { [weak actionSheet] in
+                actionSheet?.dismissAnimated()
+            })])
+        ])
+        controller?.present(actionSheet, in: .window(.root))
     }
     checkUpdate()
     return controller

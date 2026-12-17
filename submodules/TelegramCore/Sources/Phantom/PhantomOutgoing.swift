@@ -153,3 +153,72 @@ func phantomPreparedOutgoingMessages(_ messages: [EnqueueMessage]) -> [EnqueueMe
         return .message(text: text, attributes: attributes, inlineStickers: inlineStickers, mediaReference: mediaReference, threadId: threadId, replyToMessageId: replyToMessageId, replyToStoryId: replyToStoryId, localGroupingKey: localGroupingKey, correlationId: correlationId, bubbleUpEmojiOrStickersets: bubbleUpEmojiOrStickersets)
     }
 }
+
+/// How far ahead a message sent in ghost mode is scheduled. Long enough to reach the server
+/// before the time comes, short enough to read as sent right away.
+private let phantomGhostScheduleDelay: Int32 = 12
+
+/// Ghost sending: without a notification sound, and while the online status is hidden, as a
+/// message scheduled a few seconds ahead, which the server posts without showing the sender online.
+///
+/// A batch is changed as a whole, so an album is never split between scheduled and not.
+func phantomGhostOutgoingMessages(_ messages: [EnqueueMessage], peerId: PeerId, accountPeerId: PeerId, remoteTimestamp: Int32) -> [EnqueueMessage] {
+    // Saved Messages show no one as online and notify no one.
+    if peerId == accountPeerId {
+        return messages
+    }
+    let isHidingOnline = PhantomSettings.isHidingOnline && !PhantomSettings.isGhostException(peerId.toInt64())
+    let silent: Bool
+    switch PhantomSettings.silentSendMode {
+    case .never:
+        silent = false
+    case .inGhostMode:
+        silent = isHidingOnline
+    case .always:
+        silent = true
+    }
+    var schedule = PhantomSettings.scheduledSendInGhost && isHidingOnline
+    // Secret chats cannot schedule.
+    if peerId.namespace == Namespaces.Peer.SecretChat {
+        schedule = false
+    }
+    if !silent && !schedule {
+        return messages
+    }
+    if schedule {
+        for message in messages {
+            let attributes: [MessageAttribute]
+            switch message {
+            case let .message(_, messageAttributes, _, _, _, _, _, _, _, _):
+                attributes = messageAttributes
+            case let .forward(_, _, _, messageAttributes, _):
+                attributes = messageAttributes
+            }
+            // Already scheduled, a quick reply, or a paid message: leave the whole batch as it is.
+            if attributes.contains(where: { $0 is OutgoingScheduleInfoMessageAttribute || $0 is OutgoingQuickReplyMessageAttribute || $0 is PaidStarsMessageAttribute }) {
+                schedule = false
+                break
+            }
+        }
+    }
+    if !silent && !schedule {
+        return messages
+    }
+    let scheduleTime = remoteTimestamp + phantomGhostScheduleDelay
+    return messages.map { message -> EnqueueMessage in
+        return message.withUpdatedAttributes { attributes in
+            var attributes = attributes
+            if silent {
+                if let index = attributes.firstIndex(where: { $0 is NotificationInfoMessageAttribute }), let current = attributes[index] as? NotificationInfoMessageAttribute {
+                    attributes[index] = NotificationInfoMessageAttribute(flags: current.flags.union(.muted))
+                } else {
+                    attributes.append(NotificationInfoMessageAttribute(flags: .muted))
+                }
+            }
+            if schedule {
+                attributes.append(OutgoingScheduleInfoMessageAttribute(scheduleTime: scheduleTime, repeatPeriod: nil))
+            }
+            return attributes
+        }
+    }
+}
