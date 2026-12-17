@@ -105,6 +105,19 @@ public enum PhantomDeletedLog {
         storeEntries(entries)
     }
 
+    /// Forgets the entries of one chat. The kept messages stay in the chat.
+    public static func clear(peerId: PeerId) {
+        lock.lock()
+        defer { lock.unlock() }
+        storeEntries(loadEntries().filter { $0.id.peerId != peerId })
+    }
+
+    /// The number of entries of one chat.
+    public static func count(peerId: PeerId) -> Int {
+        let rawPeerId = peerId.toInt64()
+        return entries.reduce(0, { $0 + ($1.peerId == rawPeerId ? 1 : 0) })
+    }
+
     /// Forgets the journal. The kept messages stay in their chats.
     public static func clear() {
         lock.lock()

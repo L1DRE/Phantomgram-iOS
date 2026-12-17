@@ -106,20 +106,32 @@ private func phantomDeletedLogEntries(entries: [PhantomDeletedLog.Entry], peers:
 }
 
 /// The messages Phantomgram kept after they were deleted, newest first; a row opens the chat at the message.
-func phantomDeletedLogController(context: AccountContext) -> ViewController {
-    let entriesPromise = ValuePromise(PhantomDeletedLog.entries, ignoreRepeated: true)
+/// With `peerId`, only those of that chat.
+public func phantomDeletedLogController(context: AccountContext, peerId: EnginePeer.Id? = nil) -> ViewController {
+    let currentEntries: () -> [PhantomDeletedLog.Entry] = {
+        let entries = PhantomDeletedLog.entries
+        if let peerId = peerId {
+            return entries.filter { $0.id.peerId == peerId }
+        }
+        return entries
+    }
+    let entriesPromise = ValuePromise(currentEntries(), ignoreRepeated: true)
 
     var openImpl: ((PhantomDeletedLog.Entry) -> Void)?
 
     let arguments = PhantomDeletedLogArguments(context: context, open: { entry in
         openImpl?(entry)
     }, clear: {
-        PhantomDeletedLog.clear()
+        if let peerId = peerId {
+            PhantomDeletedLog.clear(peerId: peerId)
+        } else {
+            PhantomDeletedLog.clear()
+        }
         entriesPromise.set([])
     })
 
     let observer = NotificationCenter.default.addObserver(forName: PhantomDeletedLog.didChangeNotification, object: nil, queue: .main, using: { _ in
-        entriesPromise.set(PhantomDeletedLog.entries)
+        entriesPromise.set(currentEntries())
     })
 
     let peersSignal: Signal<([PhantomDeletedLog.Entry], [EnginePeer.Id: EnginePeer]), NoError> = entriesPromise.get()
