@@ -295,6 +295,10 @@ public extension TelegramEngine {
         }
 
         public func requestMessageSelectPollOption(messageId: MessageId, opaqueIdentifiers: [Data]) -> Signal<TelegramMediaPoll?, RequestMessageSelectPollOptionError> {
+            // Phantom: voting reads the chat, as sending does, when "read when sending" is on.
+            if !opaqueIdentifiers.isEmpty {
+                phantomPushReadStateOnSend(account: self.account, peerId: messageId.peerId)
+            }
             return _internal_requestMessageSelectPollOption(account: self.account, messageId: messageId, opaqueIdentifiers: opaqueIdentifiers)
         }
 
