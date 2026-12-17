@@ -1348,6 +1348,38 @@ func contextMenuForChatPresentationInterfaceState(chatPresentationInterfaceState
             }
         }
         
+        // Phantom: send the same message again into this chat, without the "forwarded" header.
+        // Copy-protected chats refuse forwards, so there only text is repeated, as plain text.
+        if message.id.namespace == Namespaces.Message.Cloud, canSendMessagesToChat(chatPresentationInterfaceState), !message.media.contains(where: { $0 is TelegramMediaAction || $0 is TelegramMediaExpiredContent }), message.minAutoremoveOrClearTimeout == nil {
+            let isProtected = message.isCopyProtected() || chatPresentationInterfaceState.copyProtectionEnabled
+            let repeatMessages: [EnqueueMessage]?
+            let threadId = chatPresentationInterfaceState.chatLocation.threadId
+            if !isProtected {
+                repeatMessages = messages.map { item -> EnqueueMessage in
+                    return .forward(source: item.id, threadId: threadId, grouping: .auto, attributes: [ForwardOptionsMessageAttribute(hideNames: true, hideCaptions: false)], correlationId: nil)
+                }
+            } else if message.media.isEmpty && !message.text.isEmpty {
+                var attributes: [MessageAttribute] = []
+                if let entities = message.textEntitiesAttribute {
+                    attributes.append(entities)
+                }
+                repeatMessages = [.message(text: message.text, attributes: attributes, inlineStickers: [:], mediaReference: nil, threadId: threadId, replyToMessageId: nil, replyToStoryId: nil, localGroupingKey: nil, correlationId: nil, bubbleUpEmojiOrStickersets: [])]
+            } else {
+                repeatMessages = nil
+            }
+            if let repeatMessages {
+                let isRussian = chatPresentationInterfaceState.strings.primaryComponent.languageCode.hasPrefix("ru")
+                let peerId = message.id.peerId
+                actions.append(.action(ContextMenuActionItem(text: isRussian ? "Повторить" : "Repeat", icon: { theme in
+                    return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Replace"), color: theme.actionSheet.primaryTextColor)
+                }, action: { c, _ in
+                    c?.dismiss(completion: {
+                        let _ = enqueueMessages(account: context.account, peerId: peerId, messages: repeatMessages).startStandalone()
+                    })
+                })))
+            }
+        }
+
         // Phantom: hide this message (its whole album) on this device only; the server keeps it.
         if message.id.namespace == Namespaces.Message.Cloud {
             let isRussian = chatPresentationInterfaceState.strings.primaryComponent.languageCode.hasPrefix("ru")
