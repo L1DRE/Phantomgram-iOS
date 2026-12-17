@@ -1950,10 +1950,28 @@ public final class ChatHistoryListNodeImpl: ASDisplayNode, ChatHistoryNode, Chat
             translationState = .single(nil)
         }
         
+        // Phantom: filters, the shadow ban and hidden messages are applied when the entries are
+        // built, so a change to them rebuilds the entries of an open chat.
+        let phantomSettingsRevision: Signal<Int, NoError> = Signal { subscriber in
+            var revision = 0
+            subscriber.putNext(revision)
+            let observer = NotificationCenter.default.addObserver(forName: PhantomSettings.didChangeNotification, object: nil, queue: .main, using: { _ in
+                revision += 1
+                subscriber.putNext(revision)
+            })
+            return ActionDisposable {
+                NotificationCenter.default.removeObserver(observer)
+            }
+        }
+        let phantomPendingRemovedMessages = combineLatest(self.pendingRemovedMessagesPromise.get(), phantomSettingsRevision)
+        |> map { ids, _ -> Set<MessageId> in
+            return ids
+        }
+        
         let promises = combineLatest(
             self.historyAppearsClearedPromise.get(),
             self.pendingUnpinnedAllMessagesPromise.get(),
-            self.pendingRemovedMessagesPromise.get(),
+            phantomPendingRemovedMessages,
             self.currentlyPlayingMessageIdPromise.get(),
             self.scrollToMessageIdPromise.get(),
             self.chatHasBotsPromise.get(),

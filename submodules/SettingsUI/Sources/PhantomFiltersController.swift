@@ -16,13 +16,15 @@ private final class PhantomFiltersArguments {
     let openFilter: (PhantomMessageFilter) -> Void
     let addFilter: () -> Void
     let openBanned: (EnginePeer) -> Void
+    let showHidden: () -> Void
 
-    init(context: AccountContext, toggleEnabled: @escaping (Bool) -> Void, openFilter: @escaping (PhantomMessageFilter) -> Void, addFilter: @escaping () -> Void, openBanned: @escaping (EnginePeer) -> Void) {
+    init(context: AccountContext, toggleEnabled: @escaping (Bool) -> Void, openFilter: @escaping (PhantomMessageFilter) -> Void, addFilter: @escaping () -> Void, openBanned: @escaping (EnginePeer) -> Void, showHidden: @escaping () -> Void) {
         self.context = context
         self.toggleEnabled = toggleEnabled
         self.openFilter = openFilter
         self.addFilter = addFilter
         self.openBanned = openBanned
+        self.showHidden = showHidden
     }
 }
 
@@ -30,6 +32,7 @@ private enum PhantomFiltersSection: Int32 {
     case master
     case filters
     case banned
+    case hidden
 }
 
 private enum PhantomFiltersEntry: ItemListNodeEntry {
@@ -39,6 +42,7 @@ private enum PhantomFiltersEntry: ItemListNodeEntry {
     case add(Int32, String)
     case footer(PhantomFiltersSection, Int32, String)
     case banned(Int32, EnginePeer, String)
+    case showHidden(Int32, String)
 
     var section: ItemListSectionId {
         switch self {
@@ -48,6 +52,8 @@ private enum PhantomFiltersEntry: ItemListNodeEntry {
             return PhantomFiltersSection.filters.rawValue
         case .banned:
             return PhantomFiltersSection.banned.rawValue
+        case .showHidden:
+            return PhantomFiltersSection.hidden.rawValue
         case let .header(section, _, _), let .footer(section, _, _):
             return section.rawValue
         }
@@ -55,7 +61,7 @@ private enum PhantomFiltersEntry: ItemListNodeEntry {
 
     var stableId: Int32 {
         switch self {
-        case let .enabled(id, _, _), let .header(_, id, _), let .filter(id, _, _), let .add(id, _), let .footer(_, id, _), let .banned(id, _, _):
+        case let .enabled(id, _, _), let .header(_, id, _), let .filter(id, _, _), let .add(id, _), let .footer(_, id, _), let .banned(id, _, _), let .showHidden(id, _):
             return id
         }
     }
@@ -92,6 +98,11 @@ private enum PhantomFiltersEntry: ItemListNodeEntry {
                 return true
             }
             return false
+        case let .showHidden(id, title):
+            if case .showHidden(id, title) = rhs {
+                return true
+            }
+            return false
         }
     }
 
@@ -121,6 +132,10 @@ private enum PhantomFiltersEntry: ItemListNodeEntry {
         case let .banned(_, peer, title):
             return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .glass, context: arguments.context, iconPeer: peer, title: title, label: "", sectionId: self.section, style: .blocks, disclosureStyle: .arrow, action: {
                 arguments.openBanned(peer)
+            })
+        case let .showHidden(_, title):
+            return ItemListActionItem(presentationData: presentationData, systemStyle: .glass, title: title, kind: .generic, alignment: .natural, sectionId: self.section, style: .blocks, action: {
+                arguments.showHidden()
             })
         }
     }
@@ -155,6 +170,7 @@ private struct PhantomFiltersStrings {
     var makeCaseSensitive: String { return t("Учитывать регистр", "Match Case") }
     var makeCaseInsensitive: String { return t("Не учитывать регистр", "Ignore Case") }
     var delete: String { return t("Удалить", "Delete") }
+    func showHidden(_ count: Int) -> String { return t("Показать скрытые сообщения (\(count))", "Show Hidden Messages (\(count))") }
     var unban: String { return t("Убрать из теневого бана", "Remove from Shadow Ban") }
 
     func label(_ filter: PhantomMessageFilter) -> String {
@@ -173,9 +189,10 @@ private struct PhantomFiltersState: Equatable {
     var filtersEnabled: Bool
     var filters: [PhantomMessageFilter]
     var bannedIds: [Int64]
+    var hiddenCount: Int
 
-    static func current(peerId: Int64?) -> PhantomFiltersState {
-        return PhantomFiltersState(filtersEnabled: PhantomFilters.filtersEnabled, filters: PhantomFilters.filtersForPeer(peerId), bannedIds: peerId == nil ? PhantomFilters.shadowBanned.sorted() : [])
+    static func current(peerId: EnginePeer.Id?) -> PhantomFiltersState {
+        return PhantomFiltersState(filtersEnabled: PhantomFilters.filtersEnabled, filters: PhantomFilters.filtersForPeer(peerId?.toInt64()), bannedIds: peerId == nil ? PhantomFilters.shadowBanned.sorted() : [], hiddenCount: peerId.flatMap(PhantomFilters.hiddenMessageCount(peerId:)) ?? 0)
     }
 }
 
@@ -212,6 +229,9 @@ private func phantomFiltersEntries(strings: PhantomFiltersStrings, peerId: Int64
         }
         entries.append(.footer(.banned, nextId, strings.bannedFooter))
         nextId += 1
+    } else if state.hiddenCount != 0 {
+        entries.append(.showHidden(nextId, strings.showHidden(state.hiddenCount)))
+        nextId += 1
     }
     return entries
 }
@@ -220,9 +240,9 @@ private func phantomFiltersEntries(strings: PhantomFiltersStrings, peerId: Int64
 /// filters of one chat.
 public func phantomFiltersController(context: AccountContext, peerId: EnginePeer.Id?) -> ViewController {
     let rawPeerId = peerId?.toInt64()
-    let statePromise = ValuePromise(PhantomFiltersState.current(peerId: rawPeerId), ignoreRepeated: true)
+    let statePromise = ValuePromise(PhantomFiltersState.current(peerId: peerId), ignoreRepeated: true)
     let reload: () -> Void = {
-        statePromise.set(PhantomFiltersState.current(peerId: rawPeerId))
+        statePromise.set(PhantomFiltersState.current(peerId: peerId))
     }
 
     var presentImpl: ((ViewController) -> Void)?
@@ -316,6 +336,11 @@ public func phantomFiltersController(context: AccountContext, peerId: EnginePeer
             })])
         ])
         presentImpl?(actionSheet)
+    }, showHidden: {
+        if let peerId = peerId {
+            PhantomFilters.showHiddenMessages(peerId: peerId)
+            reload()
+        }
     })
 
     let dataSignal: Signal<(PhantomFiltersState, [Int64: EnginePeer]), NoError> = statePromise.get()

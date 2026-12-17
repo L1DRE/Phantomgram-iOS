@@ -967,7 +967,7 @@ func infoItems(
                 navigationController.pushViewController(phantomDeletedLogController(context: context, peerId: peer.id))
             }))
         }
-        if PhantomFilters.filtersEnabled {
+        if PhantomFilters.filtersEnabled || PhantomFilters.hiddenMessageCount(peerId: peer.id) != 0 {
             let count = PhantomFilters.filtersForPeer(rawPeerId).count
             items[.peerInfo]!.append(PeerInfoScreenDisclosureItem(id: 90005, label: count == 0 ? .none : .text("\(count)"), text: isRussian ? "Фильтры чата" : "Chat Filters", action: { [weak interaction] in
                 guard let controller = interaction?.getController(), let navigationController = controller.navigationController as? NavigationController else {

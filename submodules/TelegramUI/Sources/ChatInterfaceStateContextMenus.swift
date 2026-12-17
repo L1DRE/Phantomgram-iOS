@@ -1348,6 +1348,19 @@ func contextMenuForChatPresentationInterfaceState(chatPresentationInterfaceState
             }
         }
         
+        // Phantom: hide this message (its whole album) on this device only; the server keeps it.
+        if message.id.namespace == Namespaces.Message.Cloud {
+            let isRussian = chatPresentationInterfaceState.strings.primaryComponent.languageCode.hasPrefix("ru")
+            let hideIds = messages.map(\.id)
+            actions.append(.action(ContextMenuActionItem(text: isRussian ? "Скрыть у себя" : "Hide for Me", icon: { theme in
+                return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/EyeLocked"), color: theme.actionSheet.primaryTextColor)
+            }, action: { c, _ in
+                c?.dismiss(completion: {
+                    PhantomFilters.hideMessages(hideIds)
+                })
+            })))
+        }
+
         // Phantom: hide messages like this one in this chat, with a filter that starts from its text.
         if PhantomFilters.filtersEnabled, message.flags.contains(.Incoming), !message.text.isEmpty, message.id.namespace == Namespaces.Message.Cloud {
             let isRussian = chatPresentationInterfaceState.strings.primaryComponent.languageCode.hasPrefix("ru")

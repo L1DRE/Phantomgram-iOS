@@ -57,13 +57,18 @@ public enum PhantomFilters {
         static let filtersEnabled = "phantom.filtersEnabled"
         static let filters = "phantom.filters"
         static let shadowBanned = "phantom.shadowBanned"
+        static let hiddenMessages = "phantom.hiddenMessages"
     }
+
+    /// At most this many messages are hidden one by one; the oldest are shown again.
+    private static let maximumHiddenMessages = 5000
 
     private struct Compiled {
         var filtersEnabled: Bool
         var global: [NSRegularExpression]
         var byPeer: [Int64: [NSRegularExpression]]
         var shadowBanned: Set<Int64>
+        var hiddenMessages: Set<String>
     }
 
     private static let lock = NSLock()
@@ -146,13 +151,51 @@ public enum PhantomFilters {
         shadowBanned = current
     }
 
+    private static func hiddenKey(_ id: MessageId) -> String {
+        return "\(id.peerId.toInt64()):\(id.namespace):\(id.id)"
+    }
+
+    private static func storedHiddenMessages() -> [String] {
+        return UserDefaults.standard.stringArray(forKey: Key.hiddenMessages) ?? []
+    }
+
+    /// Hides messages on this device only, without deleting them anywhere.
+    public static func hideMessages(_ ids: [EngineMessage.Id]) {
+        var stored = storedHiddenMessages()
+        let existing = Set(stored)
+        for id in ids {
+            let key = hiddenKey(id)
+            if !existing.contains(key) {
+                stored.append(key)
+            }
+        }
+        if stored.count > maximumHiddenMessages {
+            stored.removeFirst(stored.count - maximumHiddenMessages)
+        }
+        UserDefaults.standard.set(stored, forKey: Key.hiddenMessages)
+        changed()
+    }
+
+    /// The number of messages hidden one by one in a chat.
+    public static func hiddenMessageCount(peerId: EnginePeer.Id) -> Int {
+        let prefix = "\(peerId.toInt64()):"
+        return storedHiddenMessages().reduce(0, { $0 + ($1.hasPrefix(prefix) ? 1 : 0) })
+    }
+
+    /// Shows again every message hidden one by one in a chat.
+    public static func showHiddenMessages(peerId: EnginePeer.Id) {
+        let prefix = "\(peerId.toInt64()):"
+        UserDefaults.standard.set(storedHiddenMessages().filter { !$0.hasPrefix(prefix) }, forKey: Key.hiddenMessages)
+        changed()
+    }
+
     private static func currentCompiled() -> Compiled {
         lock.lock()
         defer { lock.unlock() }
         if let compiled = compiled {
             return compiled
         }
-        var result = Compiled(filtersEnabled: UserDefaults.standard.bool(forKey: Key.filtersEnabled), global: [], byPeer: [:], shadowBanned: shadowBanned)
+        var result = Compiled(filtersEnabled: UserDefaults.standard.bool(forKey: Key.filtersEnabled), global: [], byPeer: [:], shadowBanned: shadowBanned, hiddenMessages: Set(storedHiddenMessages()))
         for filter in filters where filter.isEnabled {
             guard let expression = try? NSRegularExpression(pattern: filter.pattern, options: filter.caseInsensitive ? [.caseInsensitive] : []) else {
                 continue
@@ -167,16 +210,20 @@ public enum PhantomFilters {
         return result
     }
 
-    /// Whether the chat history should leave this message out. Only incoming messages from
-    /// someone are hidden; service messages and your own never are.
+    /// Whether the chat history should leave this message out. Filters and the shadow ban hide
+    /// only incoming messages from someone, never service messages or your own; a message hidden
+    /// by hand is hidden whatever it is.
     public static func shouldHide(_ message: Message) -> Bool {
+        let compiled = currentCompiled()
+        if !compiled.hiddenMessages.isEmpty && compiled.hiddenMessages.contains(hiddenKey(message.id)) {
+            return true
+        }
         guard message.flags.contains(.Incoming) else {
             return false
         }
         if message.media.contains(where: { $0 is TelegramMediaAction }) {
             return false
         }
-        let compiled = currentCompiled()
         if let author = message.author, compiled.shadowBanned.contains(author.id.toInt64()) {
             return true
         }
